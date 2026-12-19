@@ -6,6 +6,7 @@
 - 在线试用 / 下载页：<https://songcp.github.io/happy-beads/>
 - 网页版直接开：<https://songcp.github.io/happy-beads/app.html>
 - 隐私政策：<https://songcp.github.io/happy-beads/privacy.html>
+- 版本发布页（安装包直链）：<https://github.com/songcp/happy-beads/releases/tag/v2.2>
 
 ## 下载
 
