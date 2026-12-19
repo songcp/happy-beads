@@ -52,13 +52,19 @@
     <img class="icon" src="screenshots/icon-512.png" alt="快乐拼豆图标">
     <div style="flex:1;min-width:280px">
       <h1>快乐拼豆</h1>
-      <p class="tagline">画拼豆图纸的工具，也是一把像素分类的尺子：方格绘制、彩色 32/128/256 三档、灰度 8/16/32 三档、自动数豆、一键打印；2.2 又补上选区测量、灰度直方图与八种自动阈值、连通域颗粒分析与标尺比例尺。纯离线，零权限。</p>
+      <p class="tagline">画拼豆图纸的工具，也是一把像素分类的尺子：方格绘制、彩色 32/128/256 三档、灰度 8/16/32 三档、自动数豆、一键打印；2.2 补上选区测量、灰度直方图与八种自动阈值、连通域颗粒分析与标尺比例尺；2.3 起内置中英双语。纯离线，零权限。</p>
       <div class="btns">
-        <a class="btn primary" href="快乐拼豆-2.2.apk" download>下载安卓版 <small>APK · 65 KB</small></a>
-        <a class="btn" href="快乐拼豆-2.2.exe" download>下载电脑版 <small>EXE · 免安装</small></a>
+        <a class="btn primary" href="https://github.com/songcp/happy-beads/releases/download/v2.3/HappyBeads-2.3.apk" download>下载安卓版 <small>APK · 74 KB</small></a>
+        <a class="btn" href="https://github.com/songcp/happy-beads/releases/download/v2.3/HappyBeads-2.3.exe" download>下载电脑版 <small>EXE · 免安装</small></a>
         <a class="btn" href="app.html" target="_blank" rel="noopener">在线试用 <small>网页版</small></a>
+        <a class="btn" href="https://github.com/songcp/happy-beads/releases">全部版本 <small>Releases</small></a>
         <a class="btn" href="privacy.html">隐私政策</a>
       </div>
+      <p style="margin:14px 0 0;color:#8A8177;font-size:13px">
+        English: an offline perler-bead pattern designer and pixel-analysis tool — square/circle charts up to 10000×10000, 32/128/256-color palettes,
+        8/16/32-level grayscale, ImageJ-style histogram, 8 auto thresholds and particle analysis. Android · Windows · browser, zero permissions, no network.
+        Both Chinese and English UI are built into the same package — use the <b>EN / 中文</b> button in the app.
+      </p>
     </div>
   </header>
 
@@ -148,6 +154,7 @@
       <img src="screenshots/shot-tablet-3.png" alt="彩色 256 色卡：32 / 128 / 256 三档">
       <img src="screenshots/shot-tablet-4.png" alt="科研灰度 16 级：按色块颗数筛选（≥20 颗）">
       <img src="screenshots/shot-tablet-5.png" alt="同色选择：一键选中全部同色块，可整批替换或删除">
+      <img src="screenshots/shot-en.png" alt="English UI (2.3): Happy Fuse Beads with the EN / 中文 switch in the top bar">
     </div>
   </section>
 
@@ -163,15 +170,16 @@
     <h2>版本信息</h2>
     <table>
       <tr><th>软件名称</th><td>快乐拼豆</td></tr>
-      <tr><th>版本</th><td>2.2（网页版 / 安卓 APK / Windows EXE）</td></tr>
+      <tr><th>版本</th><td>2.3（网页版 / 安卓 APK / Windows EXE，同一安装包内置中文与 English）</td></tr>
       <tr><th>包名</th><td>com.perlerstudio.app</td></tr>
       <tr><th>支持系统</th><td>Android 8.0 及以上；手机、平板通用，横竖屏自适应</td></tr>
-      <tr><th>安装包大小</th><td>65 KB（APK）　·　66 MB（Windows 免安装单文件）</td></tr>
+      <tr><th>安装包大小</th><td>74 KB（APK）　·　66 MB（Windows 免安装单文件）</td></tr>
       <tr><th>权限</th><td>无（0 项）</td></tr>
       <tr><th>价格</th><td>免费，无广告、无内购</td></tr>
       <tr><th>开发者</th><td>宋昌平（九三学社社员）、宋昕祎</td></tr>
       <tr><th>开发完成</th><td>2026 年 12 月 19 日</td></tr>
       <tr><th>软件著作权</th><td>登记办理中（著作权人：宋昌平、宋昕祎）</td></tr>
+      <tr><th>2.3 更新</th><td>① 中英双语——软件内置完整英文界面，右上角 EN / 中文 一键切换，界面、悬停提示、导出图纸文字与 CSV 表头同步翻译，语言偏好本地记忆，无需另下英文版；② 新图标——美团黄底（#FFC300）＋白色珠边＋粉色珠心（#EC5A88）的心形拼豆标志，窗口标题栏、安卓图标、EXE 图标统一</td></tr>
       <tr><th>2.2 更新</th><td>补齐 ImageJ 对照清单里的高、中优先级能力：① 选区测量——尺子工具拖框即得格数、已摆颗数、填充率、颜色种数、占全图比例、周长与物理面积；② 灰度直方图常驻统计面板，点柱子即可设阈值上下限；③ 自动阈值八种算法可选（Default / Otsu / Triangle / Li / IsoData / MaxEntropy / MinError / Mean），算完直接选中亮部或暗部；④ 连通域颗粒分析——按面积与圆形度过滤，导出 CSV，并可整批选中换色或删除；⑤ 标尺校准——一颗 = N mm，统计、CSV 与导出图纸自动带物理面积与比例尺。顺带修掉工具条橡皮尺寸框在非橡皮擦工具下仍然显示的老问题</td></tr>
       <tr><th>2.1.7 更新</th><td>修正电脑端放大位置：Ctrl + 滚轮现在以鼠标所在那一格为中心缩放，图纸在鼠标下不会跑；网页版与电脑版都关掉了浏览器整页缩放（Ctrl + 滚轮 / Ctrl + 加减号只作用于图纸），放大后原来画的格子仍停在鼠标下</td></tr>
       <tr><th>2.1.6 更新</th><td>橡皮擦可改大小：工具条上填边长即用，3 就是 3×3 共 9 格，8 就是 8×8 共 64 格，想多大填多大；选中橡皮擦后鼠标悬停会显示实际擦除范围的虚线方框和"N×N · 共几格"标签，触屏上选中橡皮擦会给出一句尺寸说明</td></tr>
@@ -182,7 +190,7 @@
 
   <footer>
     <span>快乐拼豆　·　作者：宋昌平（九三学社社员）、宋昕祎</span>
-    <span><a href="privacy.html">隐私政策</a>　·　<a href="app.html">网页版</a>　·　<a href="https://github.com/songcp/happy-beads">GitHub 仓库</a>　·　<a href="https://github.com/songcp/happy-beads/releases/tag/v2.2">版本发布</a></span>
+    <span><a href="privacy.html">隐私政策</a>　·　<a href="app.html">网页版</a>　·　<a href="https://github.com/songcp/happy-beads">GitHub 仓库</a>　·　<a href="https://github.com/songcp/happy-beads/releases">版本发布</a></span>
   </footer>
 </div>
 </body>

@@ -359,6 +359,8 @@ canvas.round{box-shadow:none;border-radius:0;background:transparent}
   .dlg-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
   .dlg-foot button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;font-size:13px;cursor:pointer;font-family:inherit;color:#4A4038}
   .dlg-foot button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+#btnLang{font-size:12px;font-weight:700;letter-spacing:.4px;padding:0 11px;min-width:46px;height:34px}
 </style>
 </head>
 <body>
@@ -406,6 +408,7 @@ canvas.round{box-shadow:none;border-radius:0;background:transparent}
       <button class="btn ghost" id="btnLoadProj" title="打开工程文件（JSON）">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-8l-2-2H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2z"/></svg>
       </button>
+      <button class="btn ghost" id="btnLang" title="Switch to English">EN</button>
     </div>
   </header>
 
@@ -589,7 +592,7 @@ canvas.round{box-shadow:none;border-radius:0;background:transparent}
       </div>
 
       <div class="about">
-        <div class="about-row"><b>快乐拼豆</b><span>v2.2</span></div>
+        <div class="about-row"><b>快乐拼豆</b><span>v2.3</span></div>
         <div class="about-author">作者 · 宋昌平（九三学社社员）、宋昕祎</div>
         <div class="about-note">纯本地离线运行，绘制、配色与统计都在本机完成，不上传任何数据。</div>
         <div class="about-note">彩色 32 / 128 / 256 三档用于摆豆图纸；灰度 8 / 16 / 32 级用于科研像素分类——按色块颗数筛选、清理杂色、灰度阈值区间选中/剔除、导出 CSV，流程对标 ImageJ 的颜色计数与阈值分析。</div>
@@ -655,6 +658,158 @@ canvas.round{box-shadow:none;border-radius:0;background:transparent}
 <input type="file" id="fileImg" accept="image/*" hidden>
 <input type="file" id="fileProj" accept=".json,application/json" hidden>
 
+
+<script>
+/* ===== 中英双语运行时（2.3） ===== */
+(function(){
+  var DICT = {"快乐拼豆 · 宋昌平、宋昕祎":"Happy Fuse Beads · Song Changping, Song Xinyi","快乐拼豆":"Happy Fuse Beads","方形":"Square","圆形":"Circle","直径":"Diameter","列":"cols","行":"rows","应用":"Apply","导入图片":"Import","导出图纸":"Export","打印图纸":"Print","9 格":"9 cells","左键涂抹 · 右键吸色 · Ctrl + 滚轮缩放":"Left-drag to paint · Right-click to pick · Ctrl + wheel to zoom","调色板":"Palette","彩色":"Color","灰度":"Grayscale","32 色":"32 colors","128 色":"128 colors","256 色":"256 colors","8 级":"8 levels","16 级":"16 levels","32 级":"32 levels","图层":"Layers","点一行选中该层，画笔只作用于选中层；滑块调该层不透明度。":"Click a row to select that layer; the brush only paints it. The slider sets its opacity.","用豆统计":"Bead stats","0 颗":"0 beads","标尺 1 颗 =":"Scale: 1 bead =","出图带比例尺":"Scale bar on export","科研工具 · 按颗数筛选 / 清理杂色 / CSV / 直方图 / 灰度阈值 / 自动阈值 / 颗粒分析":"Science tools · filter by bead count / clean stray colors / CSV / histogram / gray thresholds / auto threshold / particle analysis","筛选 ≥":"Filter ≥","颗":"beads","清理杂色":"Clean strays","灰度阈值":"Gray threshold","级":"levels","选中区间内":"Select in range","删除区间外":"Delete outside","自动":"Auto","计算并选中":"Compute & select","反向":"Invert","颗粒分析…":"Particle analysis…","按颜色分别找连通块":"Connected components per color","作者 · 宋昌平（九三学社社员）、宋昕祎":"Author · Song Changping (Jiusan Society member), Song Xinyi","纯本地离线运行，绘制、配色与统计都在本机完成，不上传任何数据。":"Runs fully offline. Drawing, coloring and stats all happen on this device; nothing is uploaded.","彩色 32 / 128 / 256 三档用于摆豆图纸；灰度 8 / 16 / 32 级用于科研像素分类——按色块颗数筛选、清理杂色、灰度阈值区间选中/剔除、导出 CSV，流程对标 ImageJ 的颜色计数与阈值分析。":"Color mode (32 / 128 / 256) is for bead charts; grayscale (8 / 16 / 32 levels) is for pixel classification — filter by bead count, clean stray colors, select or drop gray-level ranges, export CSV, matching ImageJ color counting and threshold analysis.","圆形图纸：圆外不能落笔，圆边上的格子按圆裁切只显示圆内那一部分，圆内不留白缝，出图时圆外同样干净。":"Circle chart: you cannot paint outside the circle. Edge cells are clipped to the arc, the inside stays seamless, and exports have a clean transparent outside.","同色选择（工具条星形按钮，或按 S）：点任意一格即选中当前图层全部同色块，可一次性换成当前色或整批删除；点统计面板里的颜色行也能直接选中。":"Select same color (star button or S): click any cell to select every cell of that color on the current layer, then replace them all or delete them. Clicking a color row in the stats panel does the same.","测量（工具条尺子按钮，或按 T）：按住拖出一块矩形，松手给出格数、已摆颗数、填充率、颜色种数、周长、占全图比例与物理尺寸。":"Measure (ruler button or T): drag a rectangle and get cell count, beads placed, fill ratio, number of colors, perimeter, share of the chart and physical size.","直方图（统计面板中部）：灰度模式点柱子设下限、Shift + 点设上限，柱上虚线就是当前阈值；彩色模式显示各颜色颗数分布。":"Histogram (middle of the stats panel): in grayscale click a bar to set the low bound, Shift+click the high bound; the dashed line marks the threshold. In color mode it shows beads per color.","自动阈值：Default / Otsu / Triangle / Li / IsoData / MaxEntropy / MinError / Mean 八种与 ImageJ 同名的算法，算完直接选中亮部（可勾反向选暗部）。":"Auto threshold: eight algorithms named as in ImageJ — Default / Otsu / Triangle / Li / IsoData / MaxEntropy / MinError / Mean. It selects the bright side; tick Invert for the dark side.","标尺与颗粒分析：填「1 颗 = N mm」后统计与 CSV 会带物理面积，导出图纸自动画比例尺；颗粒分析按连通域给出每个颗粒的面积、周长、圆形度，可按范围筛选后统一换色或删除。":"Scale and particles: set \"1 bead = N mm\" and stats plus CSV carry physical areas, and exports draw a scale bar. Particle analysis measures each connected component (area, perimeter, circularity) and can filter ranges before recoloring or deleting.","颗粒分析（连通域）":"Particle analysis (connected components)","把同色相连的色块当成一个颗粒，逐个测量面积、周长、圆形度；可按面积和圆形度筛掉噪点或背景大块。":"Treat connected same-color cells as one particle and measure its area, perimeter and circularity; filter noise or large background blocks by area and circularity.","最小面积":"Min area","最大面积":"Max area","最小圆形度":"Min circularity","开始分析":"Analyze","导出 CSV":"Export CSV","选中这些颗粒":"Select particles","关闭":"Close","还没分析":"Not analyzed yet","导入图片：先选用途":"Import image: choose a purpose","绘图彩色":"Color drawing","吸附到拼豆色卡，出图纸、算备豆":"Snap to the bead palette, build a chart, count beads","科研灰度":"Research grayscale","按亮度分级，做像素分类与计数筛选":"Quantize by brightness for pixel classification and counting","取消":"Cancel","选图片并转换":"Choose image & convert","替换为当前色":"Replace with current","删除":"Delete","图纸形状：方形 / 圆形":"Chart shape: square / circle","导入图片：可选绘图彩色或科研灰度":"Import an image: choose color drawing or research grayscale","导出带坐标的拼豆图纸 PNG":"Export a bead chart PNG with coordinates","打印图纸或另存为 PDF（A4：图纸 + 备豆清单）":"Print the chart or save as PDF (A4: chart + bead list)","保存工程文件（JSON）":"Save project file (JSON)","打开工程文件（JSON）":"Open project file (JSON)","画笔 (B)":"Brush (B)","橡皮擦 (E)：默认 3×3 共 9 格，选中后可在下方改边长（8 = 8×8 共 64 格，上不封顶）":"Eraser (E): 3×3 = 9 cells by default; change the side below (8 = 8×8 = 64 cells, no upper limit)","油漆桶填充 (G)":"Bucket fill (G)","吸管取色 (I)":"Eyedropper (I)","直线 (L)":"Line (L)","矩形 (R)":"Rectangle (R)","测量：按住拖出一个矩形，松手给出这一块里的格数、面积、颜色种数、占比 (M)":"Measure: drag a rectangle, release to get cells, area, colors and share (M)","同色选择：点一格即选中全部同色块 (S)":"Select same color: click a cell to select all matching cells (S)","橡皮擦边长：填 3 就是 3×3 共 9 格，填 8 就是 8×8 共 64 格，想多大填多大，上不封顶":"Eraser side: 3 means 3×3 = 9 cells, 8 means 8×8 = 64 cells; any size, no upper limit","橡皮擦边长（格）：输入 3 = 3×3 共 9 格；输入 8 = 8×8 共 64 格；可任意输入，上不封顶":"Eraser side (cells): 3 = 3×3 (9 cells); 8 = 8×8 (64 cells); any value, no limit","当前橡皮擦一次擦掉的格子数":"Cells cleared by one eraser stroke","显示 / 隐藏网格":"Show / hide grid","珠粒预览（圆珠效果）":"Bead preview (round beads)","左右对称绘制":"Mirror drawing","撤销 (Ctrl+Z)":"Undo (Ctrl+Z)","重做 (Ctrl+Shift+Z)":"Redo (Ctrl+Shift+Z)","清空画布":"Clear canvas","放大":"Zoom in","缩小":"Zoom out","新建图层（叠加在上方）":"New layer (on top)","删除当前图层":"Delete current layer","一颗豆的边长（毫米）：常见 5mm 拼豆填 5，迷你豆 2.6；填 0 表示不做物理尺寸换算":"Bead size in mm: 5 for standard 5 mm beads, 2.6 for mini; 0 disables physical units","勾选后导出的 PNG 图纸与打印稿会画一段标尺，并注明 1 颗等于多少毫米":"When checked, exported PNG and printouts include a scale bar with mm per bead","导出颜色统计 CSV：色号、名称、HEX、RGB、颗数、占比":"Export color stats CSV: code, name, HEX, RGB, beads, share","把少于该颗数的杂色合并到最接近的主色":"Merge colors below this bead count into the nearest main color","灰度模式：点柱子设下限、Shift + 点设上限；彩色模式：各颜色颗数分布":"Grayscale: click a bar for the low bound, Shift+click for the high bound; color: beads per color","下限级数":"Low level","上限级数":"High level","把灰度落在阈值区间内的色块全部选中":"Select every cell whose gray level falls inside the range","删除灰度落在阈值区间之外的色块":"Delete every cell whose gray level falls outside the range","与 ImageJ Auto Threshold 同名的算法，按当前灰度直方图算出分界级数":"Algorithms named as in ImageJ Auto Threshold; computes the split level from the current histogram","按所选算法算阈值，并选中分界以上的亮部（可勾反向改选暗部）":"Compute the threshold and select the bright side (tick Invert for the dark side)","勾选后改为选中分界以下的暗部":"Tick to select the dark side below the split instead","把同色相连的色块当成颗粒，逐个算面积、周长、圆形度、质心":"Treat connected same-color cells as particles; compute area, perimeter, circularity and centroid","小于这个颗数的颗粒不计（去噪点）":"Ignore particles smaller than this bead count (denoise)","大于这个颗数的颗粒不计（去背景大块）":"Ignore particles larger than this bead count (drop background)","圆形度 = 4π×面积 ÷ 周长²，正圆 = 1，越接近 1 越圆":"Circularity = 4π × area ÷ perimeter²; a perfect circle is 1, closer to 1 is rounder","把颗粒清单导出成 CSV":"Export the particle list as CSV","把这些颗粒的格子选中，再用底部操作条统一换色或删除":"Select these particles, then recolor or delete them with the bottom bar","把选中的同色块换成当前调色板选中的颜色":"Replace the selected cells with the current palette color","删除选中的同色块":"Delete the selected cells","已切换为灰度 ":"Switched to grayscale "," 级（现有豆子按亮度重新分级，可撤销）":" levels (existing beads remapped by brightness, undoable)","已切换为彩色 ":"Switched to color "," 色卡":" palette","自定义":"Custom"," 格":" cells","每格约 ":"About "," 像素 · ":" px per cell · ","双指捏合放大后可精细绘制":"Pinch to zoom in for precise drawing","Ctrl + 滚轮放大后可精细绘制":"Ctrl + wheel to zoom in for precise drawing"," 级 · 黑 G01 → 白 G":" levels · black G01 → white G"," 颗":" beads","圆形图纸 ⌀":"Circle chart ⌀","画布 ":"Canvas "," 层（可见 ":" layer(s) (visible "," 种色":" colors used"," 颗：":" beads: "," 种）":" colors)","圆内 ":"Inside "," 颗（按整块圆形底板备豆）":" beads (counted on round boards)","约需 ":"About "," 块 29×29 底板":" boards of 29×29"," · 用豆面积 ":" · bead area ","没有达到 ":"No color reaches "," 颗的颜色，把筛选值调小试试。":" beads; try a lower filter.","未知色":"Unknown","导出图纸会画上比例尺":"Export will include a scale bar","导出图纸不再画比例尺":"Export will not include a scale bar","直方图设阈值只在灰度模式可用，先切到灰度":"Histogram thresholds work in grayscale only — switch to grayscale first","阈值 ":"Threshold "," 级（Shift + 点可设另一端）":" levels (Shift+click for the other bound)","自动阈值只用于灰度模式":"Auto threshold works in grayscale only","画布还是空的，先画点豆子":"The canvas is empty — paint some beads first"," 阈值 = ":" threshold = "," 级 · 已选中":" levels · selected","暗部":"dark side","亮部":"bright side"," 级）":" levels)","画布还是空的，先画或导入一张图":"The canvas is empty — paint or import an image first","未知":"Unknown","合计":"Total","图纸":"Chart","标尺":"Scale","1 颗 = ":"1 bead = ","未设置":"not set","快乐拼豆_颜色统计_":"happybeads_colors_","已导出颜色统计 CSV（":"Color CSV exported ("," 种颜色）":" colors)"," 种有豆色 · 共 ":" colors in use · ","暗 G01 → 亮 G":"dark G01 → bright G","按颗数从多到少":"sorted by bead count","最多 ":"Up to "," 级里没有落豆":" levels have no beads"," 级：选中 ":" levels: selected ","区间外没有可删除的色块":"Nothing outside the range to delete","已删除阈值区间外的 ":"Deleted ","先在“筛选 ≥ N 颗”里填一个大于 0 的数":"Enter a number greater than 0 in \"Filter ≥ N beads\" first","没有低于 ":"No color below "," 颗的杂色":" beads","所有颜色都低于 ":"Every color is below "," 颗，请把筛选值调小":" beads — lower the filter","已把 ":"Merged "," 种杂色（":" stray colors ("," 格）合并到最接近的主色，可撤销":" cells) into the nearest main color, undoable","图层 ":"Layer ","图层 1":"Layer 1","已吸取 ":"Picked ","单指涂抹 · 双指捏合缩放 / 平移图纸":"One finger to paint · pinch to zoom / pan the chart","第 ":"Row "," 列 · 第 ":" , col "," 行":" ","颗粒分析建议在 2000×2000 以内的图纸上做，先缩小尺寸":"Particle analysis is best under 2000×2000 — shrink the chart first","共找到 ":"Found "," 个颗粒，符合条件 ":" particles, "," 个 · 合计 ":" matching · "," · 平均圆形度 ":" · mean circularity ","先点“开始分析”":"Click \"Analyze\" first","颗粒清单已导出（":"Particle list exported ("," 个）":")","选中颗粒要求只保留一层（当前 ":"Selecting particles needs a single visible layer (currently "," 层可见），先隐藏其他图层":" visible) — hide the others first","已选中 ":"Selected "," 格，用底部操作条统一换色或删除":" cells; recolor or delete them with the bottom bar","标尺：1 颗 = ":"Scale: 1 bead = "," mm（可在统计面板改）":" mm (editable in the stats panel)","还没设标尺，物理面积会留空；在统计面板「标尺 1 颗」里填毫米数即可":"No scale yet, physical areas stay blank; set mm per bead in the stats panel","多色":"Multi-color","颗粒":"particle","已取消选择":"Selection cleared","这一格是空的，点有豆子的格子":"This cell is empty — click a cell with a bead","当前图层没有这个颜色":"That color is not on this layer","按住拖出矩形，松手看格数、面积与占比":"Drag a rectangle to see cells, area and share","按住左键拖出矩形，松手看测量结果":"Drag with the left button and release to see measurements","橡皮擦改为 ":"Eraser set to "," · 一次擦掉 ":" · clears ","橡皮擦边长（格）：填 ":"Eraser side (cells): "," 就是 ":" means "," 共 ":" = "," 格；可任意输入，上不封顶（最大 2000）":" cells; any value up to 2000","橡皮擦 ":"Eraser ","：一次擦 ":": clears "," 格，点左侧数字可改大小":" cells; click the number to change it","左右对称绘制：已开启":"Mirror drawing: on","左右对称绘制：已关闭":"Mirror drawing: off","」已清空（可撤销）":"\" cleared (undoable)","这么大的圆建议先把图层减到 4 层以内，避免内存吃紧":"For a circle this large, keep layers at 4 or fewer to save memory","已改为圆形图纸 ⌀":"Switched to circle chart ⌀"," 格 · 圆外透明且不能落笔，直径可随时调整":" cells · transparent outside, no painting outside; diameter adjustable anytime","已改回方形图纸":"Switched back to square chart","圆形图纸直径已设为 ":"Circle diameter set to ","该尺寸下最多 ":"At this size the limit is "," 层，请先减少图层再调整尺寸":" layers — remove layers before resizing","内存不足：":"Out of memory: "," 太大，请减小尺寸":" is too large — reduce the size"," 超高分辨率画布：以缩略图显示，适合导入图片生成图纸再导出打印":" super-high-resolution canvas: shown as a thumbnail, best for imported images and printing","画布已调整为 ":"Canvas resized to ","当前画布较大，最多 ":"Large canvas: at most "," 层（更大画布请先减小尺寸）":" layers (shrink the canvas for more)"," 层":" layers","已新建「":"Created \"","」，画笔将画在这一层":"\" — the brush paints here","至少要保留一层":"At least one layer must remain","已删除「":"Deleted \"","请输入有效的列数与行数":"Enter valid columns and rows","科研灰度：按亮度量化为 ":"Research grayscale: quantized to "," 级灰阶，用于像素分类、面积占比与阈值筛选，流程对标 ImageJ 的颜色计数。":" gray levels for pixel classification, area shares and thresholding, matching ImageJ color counting.","绘图彩色：把图中颜色吸附到 ":"Color drawing: snap image colors to a "," 色拼豆色卡，用来出图纸、算备豆。":"-color bead palette to build charts and count beads.","画布已有豆子：切换色的用途会按新色卡重新映射已有颜色，可撤销。":"The canvas has beads: switching purpose remaps existing colors to the new palette (undoable).","画布是空白的，切换用途不会影响任何内容。":"The canvas is empty, so switching purpose changes nothing.","图片处理失败，请换一张试试":"Image processing failed — try another image","这张图片读不出来，换一张试试":"This image cannot be read — try another","已转换为 ":"Converted to ","（当前层）":" (current layer)","拼豆图纸":"Bead Chart"," 层合成  ·  共 ":" layers merged · "," 颗  ·  ":" beads · "," 种颜色  ·  ":" colors · ","快乐拼豆 V":"Happy Fuse Beads V"," · 作者 ":" · by "," · 超高分辨率画布，图纸为缩略比例":" · super-high-resolution canvas, chart shown scaled down"," · 按行列坐标摆放即可":" · place beads by row and column","拼豆图纸_圆形":"bead-chart_circle","拼豆图纸_":"bead-chart_","图纸已保存到相册 Pictures/快乐拼豆":"Chart saved to Pictures/HappyFuseBeads","保存失败，请重试":"Save failed, please retry","导出失败，请重试":"Export failed, please retry","图纸已导出":"Chart exported"," mm（1 颗 = ":" mm (1 bead = "," · 共 ":" · "," 颗 · ":" beads · "," 种颜色 · ":" colors · "," · 外形 ":" · overall "," mm · 1 颗 = ":" mm · 1 bead = ","画布还是空的，先画点东西吧":"The canvas is empty — paint something first","已调起系统打印，可选择「另存为 PDF」":"System print dialog opened — choose \"Save as PDF\"","打印失败，可用 Ctrl + P":"Print failed — use Ctrl + P","在打印对话框的「目标」里选「另存为 PDF」即可":"Pick \"Save as PDF\" as the destination in the print dialog","快乐拼豆工程.json":"happy-beads-project.json","工程已保存到 下载/快乐拼豆":"Project saved to Downloads/HappyFuseBeads","保存失败":"Save failed","工程已保存到本地":"Project saved locally","工程已加载":"Project loaded","文件格式不对，无法读取":"Unsupported file format","色号,名称,HEX,R,G,B,颗数,占比(%),单颗面积_mm2,该色面积_mm2":"Code,Name,HEX,R,G,B,Beads,Share(%),AreaPerBead_mm2,AreaOfColor_mm2","序号,色号,名称,HEX,面积_颗,面积_mm2,周长_格,周长_mm,圆形度,外框宽,外框高,左上X,左上Y,质心X,质心Y":"No,Code,Name,HEX,Area_beads,Area_mm2,Perimeter_cells,Perimeter_mm,Circularity,BBoxW,BBoxH,LeftX,LeftY,CentroidX,CentroidY","颗粒 · 色号":"Particle · code","面积(颗)":"Area (beads)","周长":"Perimeter","圆形度":"Circularity","外框":"BBox","质心":"Centroid","物理面积":"Physical area","只列出前 300 个，导出 CSV 可得全部":"Showing the first 300; export CSV for all","没有符合条件的颗粒，放宽范围试试":"No particles match — widen the range","还没有拼豆，画点什么吧 ✨":"No beads yet — draw something ✨","基础中性":"Neutrals","纯白":"Pure White","米白":"Ivory","浅灰":"Light Gray","中灰":"Mid Gray","深灰":"Dark Gray","墨黑":"Ink Black","红粉系":"Reds & Pinks","正红":"True Red","珊瑚":"Coral","蜜桃":"Peach","玫粉":"Rose Pink","浅粉":"Baby Pink","酒红":"Wine Red","橙黄系":"Oranges & Yellows","亮橙":"Bright Orange","琥珀":"Amber","明黄":"Bright Yellow","奶油黄":"Cream Yellow","焦糖":"Caramel","绿系":"Greens","嫩绿":"Fresh Green","草绿":"Grass Green","森林绿":"Forest Green","薄荷":"Mint","黄绿":"Yellow Green","蓝紫系":"Blues & Purples","天蓝":"Sky Blue","亮蓝":"Bright Blue","深海蓝":"Deep Sea Blue","雾蓝":"Misty Blue","紫罗兰":"Violet","淡紫":"Lavender","青蓝":"Cyan Blue","棕肤系":"Browns & Skin","肤色":"Skin","浅棕":"Light Brown","棕":"Brown","深棕":"Dark Brown","灰粉":"Dusty Pink","中性 · 肤色 30 色":"Neutrals · skin: 30 colors","中性灰 ":"Neutral gray ","浅肤":"Light Skin","米肤":"Beige Skin","肤":"Skin","深肤":"Deep Skin","暗棕":"Dark Tan","扩展色 192 色 · 每行一个色相（暗 → 极浅）":"192 extra colors · one hue per row (dark → palest)","红":"Red","朱红":"Vermilion","橙":"Orange","橘黄":"Tangerine","黄":"Yellow","柠檬":"Lemon","绿":"Green","深绿":"Deep Green","松绿":"Pine","青绿":"Teal","青":"Cyan","湖蓝":"Lake Blue","蓝":"Blue","宝蓝":"Royal Blue","靛蓝":"Indigo","蓝紫":"Blue Violet","紫":"Purple","品红":"Magenta","玫紫":"Rose Violet","暗":"Dark ","深":"Deep ","浓":"Rich ","标准":"Standard ","中浅":"Mid Light ","中":"Mid ","浅":"Light ","极浅":"Pale ","柔红":"Soft Red","柔橙":"Soft Orange","柔黄":"Soft Yellow","柔绿":"Soft Green","柔青":"Soft Cyan","柔湖蓝":"Soft Lake Blue","柔天蓝":"Soft Sky Blue","柔蓝":"Soft Blue","柔紫":"Soft Purple","柔紫红":"Soft Magenta","柔玫":"Soft Rose","柔粉":"Soft Pink","颗数":"beads","种颜色":"colors","种色":"colors","色块":"cells","格":"cells","层":"layers","块":"boards","选区测量":"Selection","已摆物体面积 ":"Placed area ","已摆 ":"Placed ","空白 ":"Empty "," 格 · 填充率 ":" cells · fill ratio "," 种 · 占全图 ":" colors · of total ","区域尺寸 ":"Region size "," · 面积 ":" · area ","主要色":"Main colors","拼豆图纸画布":"Bead Chart · Canvas","备豆清单":"Bead list","共 ":"total ","宋昌平（九三学社社员）、宋昕祎":"Song Changping (Jiusan Society member), Song Xinyi","（":" (","）":")","灰度 ":"Gray ","区域 ":"Region ","颜色 ":"Colors ","拼豆图纸":"Bead Chart ","1 colors":"1 color","1 colors ·":"1 color ·","1 colors used":"1 color used","点击选中全部同色块":"Click to select every cell of this color","1 种色":"1 color used","1 种颜色":"1 color"," 种 · 占全图 ":" · of total "};
+  var CN = /[\u4e00-\u9fa5]/;
+  var EXTRA = {"显示 / 隐藏":"Show / hide","彩色 ":"Color mode · ","灰度 ":"Gray mode · ","不透明度":"Opacity","红":"Red","橙":"Orange","黄":"Yellow","绿":"Green","青":"Cyan","蓝":"Blue","紫":"Purple","棕":"Brown","黑":"Black","白":"White","灰":"Gray","粉":"Pink","肤":"Skin"};
+  Object.keys(EXTRA).forEach(function(k){ if (!Object.prototype.hasOwnProperty.call(DICT, k)) DICT[k] = EXTRA[k]; });
+  var SINGLE = {'颗':1,'（':1,'）':1};
+  var KEYS = Object.keys(DICT).filter(function(k){return k.length >= 2 || SINGLE[k];}).sort(function(a,b){return b.length - a.length;});
+  var L = 'zh';
+  var origText = new Map();
+  var origAttr = new Map();
+  var enabled = false;
+
+  function T(s){
+    if (L !== 'en' || typeof s !== 'string' || !CN.test(s)) return s;
+    if (Object.prototype.hasOwnProperty.call(DICT, s)) return DICT[s];
+    var tr = s.trim();
+    if (tr.length === 1 && Object.prototype.hasOwnProperty.call(EXTRA, tr)) return s.replace(tr, EXTRA[tr]);
+    var out = s;
+    for (var i = 0; i < KEYS.length; i++){
+      var k = KEYS[i];
+      if (out.indexOf(k) !== -1) out = out.split(k).join(DICT[k]);
+    }
+    return out;
+  }
+  window.T = T;
+  window.TL = function(){ return L; };
+
+  function attrT(v){
+    var o = T(v);
+    if (CN.test(o)) o = o.replace(/([A-Z]\d{2}) ([^#\s]{1,4}) (#[0-9A-Fa-f]{6})/g, function(m, code, name, hex){
+      var nn = Object.prototype.hasOwnProperty.call(DICT, name) ? DICT[name] : (EXTRA[name] || name);
+      return code + ' ' + nn + ' ' + hex;
+    });
+    return o;
+  }
+
+  function skipNode(n){
+    var p = n.parentNode;
+    if (!p) return true;
+    var t = p.nodeName;
+    return t === 'SCRIPT' || t === 'STYLE' || t === 'TEXTAREA';
+  }
+
+  function oneText(n){
+    var v = n.nodeValue;
+    if (!v || !CN.test(v)) return;
+    origText.set(n, v);
+    var out = T(v);
+    if (out !== v) n.nodeValue = out;
+  }
+
+  function walkText(root){
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = w.nextNode())){ if (!skipNode(n)) oneText(n); }
+  }
+
+  function walkAttrs(root){
+    var els = root.querySelectorAll('[title],[placeholder],[aria-label]');
+    for (var i = 0; i < els.length; i++){
+      var el = els[i];
+      ['title','placeholder','aria-label'].forEach(function(a){
+        var v = el.getAttribute(a);
+        if (!v || !CN.test(v)) return;
+        var m = origAttr.get(el);
+        if (!m){ m = {}; origAttr.set(el, m); }
+        if (!(a in m)) m[a] = v;
+        var out = attrT(v);
+        if (out !== v) el.setAttribute(a, out);
+      });
+    }
+  }
+
+  function restore(){
+    origText.forEach(function(v, n){ if (n.isConnected) n.nodeValue = v; });
+    origAttr.forEach(function(m, el){
+      if (!el.isConnected) return;
+      Object.keys(m).forEach(function(a){ el.setAttribute(a, m[a]); });
+    });
+    origText.clear(); origAttr.clear();
+  }
+
+  var pending = false;
+  function schedule(){
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(function(){
+      pending = false;
+      if (L !== 'en') return;
+      walkText(document.body);
+      walkAttrs(document.body);
+    });
+  }
+
+  var mo = new MutationObserver(function(muts){
+    if (L !== 'en') return;
+    for (var i = 0; i < muts.length; i++){
+      var m = muts[i];
+      if (m.type === 'characterData'){ oneText(m.target); continue; }
+      if (m.type === 'attributes'){
+        var el = m.target, a = m.attributeName;
+        if (a !== 'title' && a !== 'placeholder' && a !== 'aria-label') continue;
+        var v = el.getAttribute(a);
+        if (!v || !CN.test(v)) continue;
+        var mm = origAttr.get(el); if (!mm){ mm = {}; origAttr.set(el, mm); }
+        if (!(a in mm)) mm[a] = v;
+        var outA = attrT(v);
+        if (outA !== v && !CN.test(outA)) el.setAttribute(a, outA);
+        continue;
+      }
+      for (var j = 0; j < m.addedNodes.length; j++){
+        var nd = m.addedNodes[j];
+        if (nd.nodeType === 1){ walkText(nd); walkAttrs(nd); }
+        else if (nd.nodeType === 3 && !skipNode(nd)) oneText(nd);
+      }
+    }
+  });
+
+  function setLang(lang, silent){
+    L = lang === 'en' ? 'en' : 'zh';
+    try { localStorage.setItem('hb-lang', L); } catch(e){}
+    document.documentElement.lang = L === 'en' ? 'en' : 'zh-CN';
+    var b = document.getElementById('btnLang');
+    if (b){
+      b.textContent = L === 'en' ? '中文' : 'EN';
+      b.title = L === 'en' ? '切换到中文' : 'Switch to English';
+    }
+    if (L === 'en'){
+      if (!enabled){
+        enabled = true;
+        mo.observe(document.body, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['title','placeholder','aria-label']});
+      }
+      walkText(document.body);
+      walkAttrs(document.body);
+    } else {
+      restore();
+    }
+  }
+  window.setLang = setLang;
+
+  window.addEventListener('load', function(){
+    var saved = 'zh';
+    try { saved = localStorage.getItem('hb-lang') || 'zh'; } catch(e){}
+    var b = document.getElementById('btnLang');
+    if (b) b.addEventListener('click', function(){ setLang(L === 'en' ? 'zh' : 'en'); });
+    if (saved === 'en') setLang('en');
+  });
+})();
+</script>
 <script>
 /* ==========================================================
    快乐拼豆 · 单文件应用
@@ -714,7 +869,7 @@ const BASE_GROUPS = [
 
 const BASE_CELL = 20, PAD_L = 26, PAD_T = 26, PAD_R = 12, PAD_B = 12;
 const LS_KEY = 'perler-studio-v1';
-const VER = '2.2';
+const VER = '2.3';
 const AUTHOR = '宋昌平（九三学社社员）、宋昕祎';
 const MAX_COLS = 10000, MAX_ROWS = 10000;
 const MAX_LAYERS = 8;
@@ -1503,7 +1658,7 @@ function render(){
     ctx.font = '600 11px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'bottom';
-    ctx.fillText(S.roi.w + '×' + S.roi.h + ' 格', rx + 3, Math.max(PAD_T + 1, ry - 4));
+    ctx.fillText(T(S.roi.w + '×' + S.roi.h + ' 格'), rx + 3, Math.max(PAD_T + 1, ry - 4));
     ctx.restore();
   }
 
@@ -1520,7 +1675,7 @@ function render(){
       ctx.setLineDash([5, 4]);
       ctx.strokeRect(bx + 1, by + 1, n * cs - 2, n * cs - 2);
       ctx.restore();
-      const lab = n + '×' + n + ' · ' + (n * n) + ' 格';
+      const lab = T(n + '×' + n + ' · ' + (n * n) + ' 格');
       ctx.font = '600 10px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
       const lw = ctx.measureText(lab).width + 12;
       const lx = Math.min(bx + 2, PAD_L + S.cols * cs - lw - 2);
@@ -1819,20 +1974,20 @@ function exportStatsCsv(){
   const mm = S.mmPerBead || 0;
   const arr = Array.from(res.counts.entries()).sort(function(a, b){ return b[1] - a[1]; });
   if(!arr.length){ toast('画布还是空的，先画或导入一张图'); return; }
-  const lines = ['色号,名称,HEX,R,G,B,颗数,占比(%),单颗面积_mm2,该色面积_mm2'];
+  const lines = [T('色号,名称,HEX,R,G,B,颗数,占比(%),单颗面积_mm2,该色面积_mm2')];
   arr.forEach(function(e){
     const p = palette[e[0]] || { code:'?', name:'未知', hex:'#CCCCCC' };
     const c = hexToRgb(p.hex);
-    lines.push([p.code, p.name, p.hex, c[0], c[1], c[2], e[1], (e[1] / total * 100).toFixed(2),
+    lines.push(T([p.code, T(p.name), p.hex, c[0], c[1], c[2], e[1], (e[1] / total * 100).toFixed(2),
       mm > 0 ? (mm * mm).toFixed(2) : '',
-      mm > 0 ? (e[1] * mm * mm).toFixed(2) : ''].join(','));
+      mm > 0 ? (e[1] * mm * mm).toFixed(2) : ''].join(',')));
   });
-  lines.push(['合计', '', '', '', '', '', res.total, '100.00', mm > 0 ? (mm * mm).toFixed(2) : '',
-    mm > 0 ? (res.total * mm * mm).toFixed(2) : ''].join(','));
-  lines.push(['图纸', S.shape === 'circle' ? '圆形 ⌀' + S.diam + ' 格' : '方形 ' + S.cols + '×' + S.rows, palLabel(), '', '', '', '', '', '', ''].join(','));
-  lines.push(['标尺', '1 颗 = ' + (mm > 0 ? mm + ' mm' : '未设置'), '', '', '', '', '', '', '', ''].join(','));
+  lines.push(T(['合计', '', '', '', '', '', res.total, '100.00', mm > 0 ? (mm * mm).toFixed(2) : '',
+    mm > 0 ? (res.total * mm * mm).toFixed(2) : ''].join(',')));
+  lines.push(T(['图纸', S.shape === 'circle' ? '圆形 ⌀' + S.diam + ' 格' : '方形 ' + S.cols + '×' + S.rows, palLabel(), '', '', '', '', '', '', ''].join(',')));
+  lines.push(T(['标尺', '1 颗 = ' + (mm > 0 ? mm + ' mm' : '未设置'), '', '', '', '', '', '', '', ''].join(',')));
   const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' });
-  downloadBlob(blob, '快乐拼豆_颜色统计_' + csvStamp() + '.csv');
+  downloadBlob(blob, T('快乐拼豆_颜色统计_') + csvStamp() + '.csv');
   toast('已导出颜色统计 CSV（' + arr.length + ' 种颜色）');
 }
 
@@ -1918,20 +2073,20 @@ function drawHist(){
     g.setLineDash([]);
     g.fillStyle = '#B4685A';
     g.textAlign = 'left';
-    g.fillText('阈值 ' + rg.lo + '–' + rg.hi + ' 级', padX + 1, 1);
+    g.fillText(T('阈值 ' + rg.lo + '–' + rg.hi + ' 级'), padX + 1, 1);
   }else{
     g.fillStyle = '#AAA196';
     g.textAlign = 'left';
-    g.fillText((total ? (idxs.length - (idxs[0] < 0 ? 1 : 0)) : 0) + ' 种有豆色 · 共 ' + total.toLocaleString() + ' 颗', padX + 1, 1);
+    g.fillText(T((total ? (idxs.length - (idxs[0] < 0 ? 1 : 0)) : 0) + ' 种有豆色 · 共 ' + total.toLocaleString() + ' 颗'), padX + 1, 1);
   }
 
   g.fillStyle = '#AEA69B';
   g.font = '500 9px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
   g.textBaseline = 'bottom';
   g.textAlign = 'left';
-  g.fillText(gray ? ('暗 G01 → 亮 G' + pad2(N)) : '按颗数从多到少', padX, H - 1);
+  g.fillText(T(gray ? ('暗 G01 → 亮 G' + pad2(N)) : '按颗数从多到少'), padX, H - 1);
   g.textAlign = 'right';
-  g.fillText('最多 ' + maxN + ' 颗', W - padX, H - 1);
+  g.fillText(T('最多 ' + maxN + ' 颗'), W - padX, H - 1);
 }
 
 /* ImageJ 同名自动阈值算法：输入各级颗数直方图，返回分界 bin（<= t 为暗部） */
@@ -2814,16 +2969,16 @@ function granRender(){
 function granExportCsv(){
   if(!granList || !granList.length){ toast('先点“开始分析”'); return; }
   const mm = S.mmPerBead || 0;
-  const lines = ['序号,色号,名称,HEX,面积_颗,面积_mm2,周长_格,周长_mm,圆形度,外框宽,外框高,左上X,左上Y,质心X,质心Y'];
+  const lines = [T('序号,色号,名称,HEX,面积_颗,面积_mm2,周长_格,周长_mm,圆形度,外框宽,外框高,左上X,左上Y,质心X,质心Y')];
   granList.forEach(function(g, k){
     const p = palette[g.v] || { code:'?', name:'未知', hex:'#CCCCCC' };
-    lines.push([k + 1, p.code, p.name, p.hex, g.area,
+    lines.push(T([k + 1, p.code, T(p.name), p.hex, g.area,
       mm > 0 ? (g.area * mm * mm).toFixed(2) : '',
       g.per, mm > 0 ? (g.per * mm).toFixed(1) : '',
-      g.circ.toFixed(3), g.w, g.h, g.x0, g.y0, g.cx.toFixed(2), g.cy.toFixed(2)].join(','));
+      g.circ.toFixed(3), g.w, g.h, g.x0, g.y0, g.cx.toFixed(2), g.cy.toFixed(2)].join(',')));
   });
   const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' });
-  downloadBlob(blob, '快乐拼豆_颗粒分析_' + csvStamp() + '.csv');
+  downloadBlob(blob, T('快乐拼豆_颗粒分析_') + csvStamp() + '.csv');
   toast('颗粒清单已导出（' + granList.length + ' 个）');
 }
 
@@ -3484,14 +3639,14 @@ function renderSheetBig(simple){
     g.font = '700 76px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
     g.textBaseline = 'alphabetic';
     g.textAlign = 'left';
-    g.fillText('拼豆图纸', padL, 96);
+    g.fillText(T('拼豆图纸'), padL, 96);
     g.fillStyle = '#9A938A';
     g.font = '400 40px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
-    g.fillText(shapeLabel() + '  ·  ' + S.layers.length + ' 层合成  ·  共 ' +
-      res.total.toLocaleString() + ' 颗  ·  ' + res.counts.size + ' 种颜色  ·  ' + palLabel(), padL, 158);
+    g.fillText(T(shapeLabel() + '  ·  ' + S.layers.length + ' 层合成  ·  共 ' +
+      res.total.toLocaleString() + ' 颗  ·  ' + res.counts.size + ' 种颜色  ·  ' + palLabel()), padL, 158);
     g.fillStyle = '#B4ADA3';
     g.font = '400 34px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
-    g.fillText('快乐拼豆 V' + VER + ' · 作者 ' + AUTHOR + ' · 超高分辨率画布，图纸为缩略比例', padL, H - 14);
+    g.fillText(T('快乐拼豆 V' + VER + ' · 作者 ' + AUTHOR + ' · 超高分辨率画布，图纸为缩略比例'), padL, H - 14);
   }
   return c;
 }
@@ -3525,11 +3680,11 @@ function renderSheet(k, simple, src){
     g.font = '700 22px "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
   g.textBaseline = 'alphabetic';
   g.textAlign = 'left';
-  g.fillText('拼豆图纸', padL, 46);
+  g.fillText(T('拼豆图纸'), padL, 46);
 
   g.fillStyle = '#9A938A';
   g.font = '400 12px "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
-  g.fillText(shapeLabel() + '  ·  ' + S.layers.length + ' 层合成  ·  共 ' + total + ' 颗  ·  ' + set.size + ' 种颜色  ·  ' + palLabel(), padL, 66);
+  g.fillText(T(shapeLabel() + '  ·  ' + S.layers.length + ' 层合成  ·  共 ' + total + ' 颗  ·  ' + set.size + ' 种颜色  ·  ' + palLabel()), padL, 66);
   }
 
   // 网格底：圆形只填圆内，圆外保持透明
@@ -3626,7 +3781,7 @@ function renderSheet(k, simple, src){
     g.fillStyle = '#B4ADA3';
     g.font = '400 10px "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
     g.textAlign = 'left';
-    g.fillText('快乐拼豆 V' + VER + ' · 作者 ' + AUTHOR + ' · 按行列坐标摆放即可', padL, H - 8);
+    g.fillText(T('快乐拼豆 V' + VER + ' · 作者 ' + AUTHOR + ' · 按行列坐标摆放即可'), padL, H - 8);
   }
 
   return c;
@@ -3635,8 +3790,8 @@ function renderSheet(k, simple, src){
 function exportPNG(){
   const c = drawScaleBar(renderSheet(S.cols * S.rows > 300000 ? 1 : 2));
   const fileName = S.shape === 'circle'
-    ? '拼豆图纸_圆形' + S.diam + '.png'
-    : '拼豆图纸_' + S.cols + 'x' + S.rows + '.png';
+    ? T('拼豆图纸_圆形') + S.diam + '.png'
+    : T('拼豆图纸_') + S.cols + 'x' + S.rows + '.png';
 
   // 安卓壳：直接存进系统相册
   if(window.PerlerNative && window.PerlerNative.saveImage){
@@ -3688,7 +3843,7 @@ function drawScaleBar(c){
   g.font = '600 ' + Math.max(10, Math.round(c.width / 85)) + 'px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'bottom';
-  g.fillText(len + ' mm（1 颗 = ' + mm + ' mm）', (x1 + x2) / 2, y - 9);
+  g.fillText(T(len + ' mm（1 颗 = ' + mm + ' mm）'), (x1 + x2) / 2, y - 9);
   g.restore();
   return c;
 }
@@ -3726,7 +3881,7 @@ function printBodyHTML(){
       p.code + ' ' + p.name + '</span><b>' + e[1] + '</b></div>';
   });
 
-  return '<h1>拼豆图纸</h1>' +
+  return T('<h1>拼豆图纸</h1>' +
     '<p class="meta">' + (S.shape === 'circle' ? '圆形图纸 ⌀' + S.diam + ' 格' : '画布 ' + S.cols + ' × ' + S.rows) + ' · 共 ' + total + ' 颗 · ' +
     arr.length + ' 种颜色 · ' + palLabel() + ' · ' + date +
     ((S.mmPerBead || 0) > 0
@@ -3734,7 +3889,7 @@ function printBodyHTML(){
       : '') + '</p>' +
     '<div class="pic"><img src="' + pic + '" alt="拼豆图纸"></div>' +
     '<p class="legend-title">备豆清单</p><div class="legend">' + legend + '</div>' +
-    '<p class="foot">快乐拼豆 V' + VER + ' · 作者 ' + AUTHOR + ' · 按行列坐标摆放即可</p>';
+    '<p class="foot">快乐拼豆 V' + VER + ' · 作者 ' + AUTHOR + ' · 按行列坐标摆放即可</p>');
 }
 
 function printDocHTML(){
@@ -3752,8 +3907,8 @@ function printDocHTML(){
     '.item i{width:3.6mm;height:3.6mm;border-radius:.8mm;flex:none;box-shadow:inset 0 0 0 .2mm rgba(0,0,0,.16)}' +
     '.item b{margin-left:auto;color:#8A837A;font-weight:600}' +
     '.foot{margin-top:6mm;padding-top:2mm;border-top:.3mm solid #EDE7DE;font-size:8pt;color:#A9A29A}';
-  return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>拼豆图纸</title><sty' + 'le>' + css +
-    '</sty' + 'le></he' + 'ad><bo' + 'dy>' + printBodyHTML() + '</bo' + 'dy></ht' + 'ml>';
+  return T('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>拼豆图纸</title><sty' + 'le>' + css +
+    '</sty' + 'le></he' + 'ad><bo' + 'dy>' + printBodyHTML() + '</bo' + 'dy></ht' + 'ml>');
 }
 
 document.getElementById('btnPrint').addEventListener('click', function(){
@@ -3791,14 +3946,14 @@ document.getElementById('btnPrint').addEventListener('click', function(){
 document.getElementById('btnSaveProj').addEventListener('click', function(){
   if(window.PerlerNative && window.PerlerNative.saveText){
     try{
-      const ok = window.PerlerNative.saveText(projectObject(), '快乐拼豆工程.json');
+      const ok = window.PerlerNative.saveText(projectObject(), T('快乐拼豆工程.json'));
       toast(ok ? '工程已保存到 下载/快乐拼豆' : '保存失败');
     }catch(e){
       toast('保存失败');
     }
     return;
   }
-  downloadBlob(new Blob([projectObject()], { type:'application/json' }), '快乐拼豆工程.json');
+  downloadBlob(new Blob([projectObject()], { type:'application/json' }), T('快乐拼豆工程.json'));
   toast('工程已保存到本地');
 });
 
