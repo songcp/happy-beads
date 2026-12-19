@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>快乐拼豆 · 拼豆图纸设计工具（安卓 / 网页版）</title>
+<meta name="description" content="快乐拼豆是一款离线拼豆图纸设计工具：方格绘制、最大 10000×10000、8 层图层、32/128/256 色卡、自动数豆、导出 PNG 与打印 PDF；还带选区测量、灰度直方图与八种自动阈值、连通域颗粒分析，可做像素分类计数。零权限、不联网、不收集任何数据。">
+<link rel="icon" href="screenshots/icon-512.png">
+<style>
+  :root{--ink:#2A2724;--muted:#8A8177;--line:#EAE4DB;--accent:#F0603F;--bg:#F6F2EB;--card:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.75;
+       font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+       -webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  header{padding:64px 0 40px;display:flex;gap:36px;align-items:center;flex-wrap:wrap}
+  .icon{width:112px;height:112px;border-radius:26px;flex:none;
+        box-shadow:0 14px 34px rgba(240,96,63,.28)}
+  h1{margin:0 0 6px;font-size:34px;letter-spacing:.5px}
+  .tagline{color:var(--muted);font-size:15px;margin:0 0 18px}
+  .btns{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:12px;
+       font-size:14.5px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;
+               box-shadow:0 8px 22px rgba(240,96,63,.28)}
+  .btn small{font-weight:400;opacity:.75;font-size:12px}
+  section{padding:34px 0}
+  h2{font-size:21px;margin:0 0 18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .card h3{margin:0 0 6px;font-size:15.5px}
+  .card p{margin:0;font-size:13.6px;color:#5B554E}
+  .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .shots img{width:100%;border:1px solid var(--line);border-radius:12px;display:block;background:#fff}
+  .note{background:#FDF0EA;border:1px solid #F6D7CB;border-radius:14px;padding:20px 22px}
+  .note b{color:var(--accent)}
+  table{width:100%;border-collapse:collapse;font-size:13.8px;background:#fff;
+        border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left}
+  th{background:#FAF6F1;font-weight:600;width:160px}
+  tr:last-child td,tr:last-child th{border-bottom:none}
+  footer{margin-top:30px;padding:26px 0 60px;border-top:1px solid var(--line);
+         color:var(--muted);font-size:12.8px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  code{background:#F1EBE2;padding:1px 6px;border-radius:5px;font-size:12.6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <img class="icon" src="screenshots/icon-512.png" alt="快乐拼豆图标">
+    <div style="flex:1;min-width:280px">
+      <h1>快乐拼豆</h1>
+      <p class="tagline">画拼豆图纸的工具，也是一把像素分类的尺子：方格绘制、彩色 32/128/256 三档、灰度 8/16/32 三档、自动数豆、一键打印；2.2 又补上选区测量、灰度直方图与八种自动阈值、连通域颗粒分析与标尺比例尺。纯离线，零权限。</p>
+      <div class="btns">
+        <a class="btn primary" href="快乐拼豆-2.2.apk" download>下载安卓版 <small>APK · 65 KB</small></a>
+        <a class="btn" href="快乐拼豆-2.2.exe" download>下载电脑版 <small>EXE · 免安装</small></a>
+        <a class="btn" href="app.html" target="_blank" rel="noopener">在线试用 <small>网页版</small></a>
+        <a class="btn" href="privacy.html">隐私政策</a>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <h2>它能做什么</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>画多大都行</h3>
+        <p>默认 30×30 空白方格，打开就能画；列、行都可加到 10000×10000，做超高清图纸、导入大图生成拼豆稿都够用。</p>
+      </div>
+      <div class="card">
+        <h3>8 层图层叠加</h3>
+        <p>点一下切换当前层，画笔只作用在这一层；每层可单独调不透明度、单独隐藏。统计与导出按"每格取最上可见色"合成，清单上每颗都能真摆。</p>
+      </div>
+      <div class="card">
+        <h3>方图 / 圆图</h3>
+        <p>点「圆形」即把图纸切成圆盘，直径 8–10000 格随手调。圆内铺网格、圆外直接透明，四周的坐标标尺照旧；圆外不能再落笔（2.1.5 起），圆边格子沿弧裁切，圆内一圈无缝，圆外可以看穿下层图层。</p>
+      </div>      <div class="card">
+        <h3>彩色 32 / 128 / 256</h3>
+        <p>三档色卡按需切换：32 色够日常摆豆，128 色补足过渡，256 色最贴近照片。切换档位时已有豆子按新色板重新吸附，可撤销。</p>
+      </div>
+      <div class="card">
+        <h3>灰度 8 / 16 / 32</h3>
+        <p>同一张图也能压成 8、16、32 级灰阶：一颗豆就是一个灰度级，像素落在哪一级、各占多少，一眼看清。</p>
+      </div>
+      <div class="card">
+        <h3>导入先选用途</h3>
+        <p>点「导入图片」会先问一句：做绘图彩色，还是做科研灰度？选完再挑档位，然后才打开相册——避免把照片糊成不想要的色阶。</p>
+      </div>
+      <div class="card">
+        <h3>边画边算豆，还能筛</h3>
+        <p>实时统计总颗数与每种颜色用量，按 29×29 估算底板数；统计列表可以只显示"≥ N 颗"的色块，一眼挑出零星的杂色。</p>
+      </div>
+      <div class="card">
+        <h3>选区测量</h3>
+        <p>工具条上的尺子（或按 T）拖一个矩形，松手就给出这块区域的格数、已摆颗数、填充率、颜色种数、占全图比例、周长；标定标尺后连毫米尺寸和面积一起算。</p>
+      </div>
+      <div class="card">
+        <h3>直方图与自动阈值</h3>
+        <p>统计面板常驻一张直方图：灰度模式下点柱子设阈值、虚线即时标注区间；自动阈值内置 Default、Otsu、Triangle、Li、IsoData、MaxEntropy、MinError、Mean 八种算法，算完直接选中亮部或暗部。</p>
+      </div>
+      <div class="card">
+        <h3>颗粒分析</h3>
+        <p>按连通域找出同色相连的色块，逐个给出面积、周长、圆形度、外框与质心；可按面积范围与圆形度过滤，也可整批选中换色或删除。</p>
+      </div>
+      <div class="card">
+        <h3>标尺与比例尺</h3>
+        <p>填「一颗 = 5 mm」，统计与 CSV 立刻带上物理面积；导出的 PNG 图纸右下角自动画比例尺，打印稿注明成品外形尺寸。</p>
+      </div>
+      <div class="card">
+        <h3>出图与打印</h3>
+        <p>导出带行列坐标的 PNG 图纸；或生成 A4 排版 PDF，一页图纸一页备豆清单，安卓端直接另存为 PDF。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>也能当像素分类工具用</h2>
+    <div class="note" style="background:#FFF7F3;border-color:#F7D3C6">
+      拼豆图纸本质就是一张定量的像素图：一格一颗、颜色有限、位置精确。所以同一个画布也能拿来做灰度分级与色块计数——流程对标 ImageJ 的常用动作，但不用装环境、不用写宏。
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>灰度量化</h3>
+        <p>导入时选「科研灰度」，画面按亮度压成 8 / 16 / 32 级灰阶，逐格落位。想比较不同量化精度对结果的影响，切一档就行，已有内容自动重分级。</p>
+      </div>
+      <div class="card">
+        <h3>色块数量筛选</h3>
+        <p>统计面板顶部有「筛选 ≥ N 颗」：填上门槛，列表只留占比够大的色块，多少种、各几颗、占多少一目了然。点「清理杂色」会把低于门槛的零星色块合并到最接近的主色，一步去掉噪点。</p>
+      </div>
+      <div class="card">
+        <h3>计数与占比导出</h3>
+        <p>每种灰度级或颜色一行：色号、名称、HEX、RGB、颗数、占比。一键导出 CSV，直接进 Excel / R / Python 做统计与作图。</p>
+      </div>
+      <div class="card">
+        <h3>对应 ImageJ 的哪些动作</h3>
+        <p>8-bit 转换 ≈ 灰度量化；Histogram + Threshold ≈ 直方图与八种自动阈值；Color Counter ≈ 逐色计数与占比；Analyze Particles ≈ 连通域颗粒分析（面积 / 圆形度过滤）+ 按颗数筛选、清理杂色；Set Scale ≈ 标尺 1 颗 = N mm；ROI Manager 的 Measure ≈ 选区测量表。差别是这里的结果天然是"可摆出来的豆子"，能直接落地成实物。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>界面</h2>
+    <div class="shots">
+      <img src="screenshots/shot-tablet-1.png" alt="主界面：30×30 空白图纸，彩色 32 色卡">
+      <img src="screenshots/shot-tablet-2.png" alt="圆形图纸：直径可调，圆外透明">
+      <img src="screenshots/shot-tablet-3.png" alt="彩色 256 色卡：32 / 128 / 256 三档">
+      <img src="screenshots/shot-tablet-4.png" alt="科研灰度 16 级：按色块颗数筛选（≥20 颗）">
+      <img src="screenshots/shot-tablet-5.png" alt="同色选择：一键选中全部同色块，可整批替换或删除">
+    </div>
+  </section>
+
+  <section>
+    <div class="note">
+      <b>它不联网，也不收集任何东西。</b>安装包没有申请任何系统权限（连 <code>android.permission.INTERNET</code> 都没有），
+      运行期间不发起任何网络请求，没有广告、没有统计、没有账号体系。作品只存在你自己的设备上，断网状态下所有功能照常可用。
+      详见 <a href="privacy.html">隐私政策</a>。
+    </div>
+  </section>
+
+  <section>
+    <h2>版本信息</h2>
+    <table>
+      <tr><th>软件名称</th><td>快乐拼豆</td></tr>
+      <tr><th>版本</th><td>2.2（网页版 / 安卓 APK / Windows EXE）</td></tr>
+      <tr><th>包名</th><td>com.perlerstudio.app</td></tr>
+      <tr><th>支持系统</th><td>Android 8.0 及以上；手机、平板通用，横竖屏自适应</td></tr>
+      <tr><th>安装包大小</th><td>65 KB（APK）　·　66 MB（Windows 免安装单文件）</td></tr>
+      <tr><th>权限</th><td>无（0 项）</td></tr>
+      <tr><th>价格</th><td>免费，无广告、无内购</td></tr>
+      <tr><th>开发者</th><td>宋昌平（九三学社社员）、宋昕祎</td></tr>
+      <tr><th>开发完成</th><td>2026 年 12 月 19 日</td></tr>
+      <tr><th>软件著作权</th><td>登记办理中（著作权人：宋昌平、宋昕祎）</td></tr>
+      <tr><th>2.2 更新</th><td>补齐 ImageJ 对照清单里的高、中优先级能力：① 选区测量——尺子工具拖框即得格数、已摆颗数、填充率、颜色种数、占全图比例、周长与物理面积；② 灰度直方图常驻统计面板，点柱子即可设阈值上下限；③ 自动阈值八种算法可选（Default / Otsu / Triangle / Li / IsoData / MaxEntropy / MinError / Mean），算完直接选中亮部或暗部；④ 连通域颗粒分析——按面积与圆形度过滤，导出 CSV，并可整批选中换色或删除；⑤ 标尺校准——一颗 = N mm，统计、CSV 与导出图纸自动带物理面积与比例尺。顺带修掉工具条橡皮尺寸框在非橡皮擦工具下仍然显示的老问题</td></tr>
+      <tr><th>2.1.7 更新</th><td>修正电脑端放大位置：Ctrl + 滚轮现在以鼠标所在那一格为中心缩放，图纸在鼠标下不会跑；网页版与电脑版都关掉了浏览器整页缩放（Ctrl + 滚轮 / Ctrl + 加减号只作用于图纸），放大后原来画的格子仍停在鼠标下</td></tr>
+      <tr><th>2.1.6 更新</th><td>橡皮擦可改大小：工具条上填边长即用，3 就是 3×3 共 9 格，8 就是 8×8 共 64 格，想多大填多大；选中橡皮擦后鼠标悬停会显示实际擦除范围的虚线方框和"N×N · 共几格"标签，触屏上选中橡皮擦会给出一句尺寸说明</td></tr>
+      <tr><th>2.1.5 更新</th><td>圆形图纸圆外禁止落笔，圆边格子沿圆裁切只上圆内那一部分，圆内无缝、圆外干净，落笔/统计/导出同一口径；新增「灰度阈值」分析：设定级数区间后可一键选中区间内全部色块或剔除区间外色块，配合按颗数筛选、清理杂色、导出 CSV 完成 ImageJ 式的颜色计数与阈值分割；Windows 版清单声明普通权限运行，不需要管理员</td></tr>
+      <tr><th>2.0 更新</th><td>新增「同色选择」：点任意一格即选中当前图层全部同色块，可一次性替换成别的颜色或整批删除，点统计面板的颜色行也能直接选中（重大操作功能）；新增 Windows 免安装单文件 EXE（双击即用，功能与安卓版一致）；图标改为美团黄底 + 白色珠边 + 粉色珠心</td></tr>
+    </table>
+  </section>
+
+  <footer>
+    <span>快乐拼豆　·　作者：宋昌平（九三学社社员）、宋昕祎</span>
+    <span><a href="privacy.html">隐私政策</a>　·　<a href="app.html">网页版</a></span>
+  </footer>
+</div>
+</body>
+</html>

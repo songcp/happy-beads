@@ -1,0 +1,3919 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>快乐拼豆 · 宋昌平、宋昕祎</title>
+<style>
+:root{
+  --bg:#F5F1EA;
+  --panel:#FFFFFF;
+  --ink:#2A2724;
+  --muted:#918B83;
+  --line:#E9E3DA;
+  --accent:#F0603F;
+  --accent-soft:#FDEDE8;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:'Noto Sans SC',system-ui,-apple-system,'Segoe UI','Microsoft YaHei',sans-serif;
+  overflow:hidden;-webkit-font-smoothing:antialiased;
+}
+button{font:inherit}
+svg{display:block}
+
+/* ===== 布局 ===== */
+.app{height:100vh;display:flex;flex-direction:column}
+.topbar{
+  height:60px;flex:none;display:flex;align-items:center;gap:14px;
+  padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line);
+  position:relative;z-index:5;
+}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.logo{
+  width:34px;height:34px;border-radius:11px;flex:none;
+  background:linear-gradient(135deg,#FFE066,#FFC300);
+  display:flex;align-items:center;justify-content:center;padding:2px;overflow:hidden;
+  box-shadow:0 4px 10px rgba(233,79,53,.28);
+}
+.logo svg{width:100%;height:100%;display:block}
+.brand h1{margin:0;font-size:15px;font-weight:700;letter-spacing:.3px;line-height:1.2}
+.brand p{margin:1px 0 0;font-size:10.5px;color:var(--muted);letter-spacing:.6px}
+
+.size-ctrl{
+  display:flex;align-items:center;gap:4px;padding:4px 6px 4px 12px;
+  border:1px solid var(--line);border-radius:11px;background:#FBFAF7;flex:none;
+}
+.size-ctrl label{display:flex;align-items:center;gap:3px;font-size:11.5px;color:var(--muted)}
+.size-ctrl input{
+  width:42px;border:none;background:transparent;font:inherit;font-size:13px;font-weight:700;
+  color:var(--ink);text-align:center;outline:none;-moz-appearance:textfield;
+}
+.size-ctrl input::-webkit-outer-spin-button,
+.size-ctrl input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.size-ctrl .x{color:#C6BEB2;font-size:12px}
+.size-ctrl button{
+  height:26px;padding:0 10px;border-radius:8px;border:none;cursor:pointer;
+  background:#EDE7DE;color:#5E5852;font-size:12px;font-weight:500;
+}
+.size-ctrl button:hover{background:#E3DBCF}
+.size-ctrl label[hidden]{display:none!important}
+.size-ctrl #diamWrap input{width:38px}
+
+/* 图纸形状切换（方形 / 圆形） */
+.shape-ctrl{display:flex;gap:2px;background:#F1ECE4;border-radius:8px;padding:2px;flex:none}
+.shape-ctrl button{
+  height:24px;padding:0 8px;border:none;background:transparent;color:#8A837A;
+  font-size:11px;font-weight:600;border-radius:6px;cursor:pointer;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:3px;letter-spacing:.2px;
+}
+.shape-ctrl button.on{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.09)}
+.shape-ctrl button i{font-size:12px;font-style:normal;line-height:1}
+
+.spacer{flex:1}
+.actions{display:flex;align-items:center;gap:8px;flex:none}
+.btn{
+  height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);font-size:13px;font-weight:500;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;transition:.15s;
+}
+.btn:hover{border-color:#D9D2C8;background:#FBFAF7}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(240,96,63,.24)}
+.btn.primary:hover{filter:brightness(1.05);background:var(--accent)}
+.btn.ghost{background:transparent;border-color:transparent;color:#7A736B;padding:0 10px}
+.btn.ghost:hover{background:#F4F0E9}
+
+.workspace{flex:1;display:flex;min-height:0}
+
+/* ===== 左侧工具条 ===== */
+.rail{
+  width:62px;flex:none;background:var(--panel);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px 0;
+  overflow-y:auto;overflow-x:hidden;
+}
+.rail-group{display:flex;flex-direction:column;gap:4px;align-items:center}
+.rail-group[hidden]{display:none}   /* flex 会盖掉 hidden，必须显式关掉 */
+.rail-group + .rail-group{padding-top:12px;border-top:1px solid #F1ECE4}
+.tool{
+  width:42px;height:42px;border-radius:12px;border:1px solid transparent;background:transparent;
+  color:#8A837A;display:grid;place-items:center;cursor:pointer;transition:.15s;flex:none;
+}
+.tool:hover{background:#F5F1EA;color:var(--ink)}
+.tool.active{background:var(--accent-soft);color:var(--accent);border-color:#F8CFC6}
+.tool.on{background:#EAF5EF;color:#2F8B5F;border-color:#CBE6D8}
+.tool:disabled{opacity:.32;cursor:not-allowed;background:transparent}
+
+/* ===== 画布区 ===== */
+.stage{
+  flex:1;min-width:0;display:flex;flex-direction:column;
+  background-color:#F2EDE4;
+  background-image:radial-gradient(#DFD7C9 1px,transparent 1px);
+  background-size:18px 18px;
+}
+.canvas-wrap{flex:1;min-height:0;overflow:auto;padding:22px;display:block;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y}
+.stage{position:relative}
+.zoom-hint{
+  position:absolute;left:16px;top:12px;z-index:6;pointer-events:none;
+  padding:6px 12px;border-radius:999px;font-size:11.5px;letter-spacing:.2px;
+  background:rgba(42,39,36,.86);color:#F6F2EC;box-shadow:0 4px 14px rgba(0,0,0,.18);
+}
+.zoom-hint[hidden]{display:none}
+canvas{
+  display:block;margin:0 auto;border-radius:6px;background:transparent;touch-action:none;cursor:crosshair;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  box-shadow:0 3px 14px rgba(60,45,25,.10),0 0 0 1px rgba(0,0,0,.03);
+}
+/* 圆形图纸：圆外透明，去掉方形纸张阴影 */
+canvas.round{box-shadow:none;border-radius:0;background:transparent}
+.stage-bar{
+  height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;font-size:11.5px;color:#9A938A;background:#FBF9F5;border-top:1px solid var(--line);
+}
+.stage-bar b{font-weight:600;color:#6B655D;font-variant-numeric:tabular-nums}
+
+/* ===== 右侧面板 ===== */
+.side{
+  width:314px;flex:none;background:var(--panel);border-left:1px solid var(--line);
+  overflow-y:auto;padding:14px;
+}
+.panel + .panel{margin-top:18px;padding-top:16px;border-top:1px solid #F1ECE4}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.panel-head h2{margin:0;font-size:13px;font-weight:700;letter-spacing:.2px}
+.panel-head .cur{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.panel-head .cur i{width:14px;height:14px;border-radius:4px;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.panel-head .cur b{color:#4A453F;font-weight:600;font-size:11.5px;letter-spacing:.3px}
+
+.group-title{
+  font-size:10.5px;color:#AEA79D;letter-spacing:1px;margin:12px 0 7px;
+}
+.group-title:first-child{margin-top:0}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(28px,1fr));gap:6px}
+.swatch{
+  aspect-ratio:1;border-radius:8px;border:none;cursor:pointer;position:relative;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.10);transition:transform .12s;
+  padding:0;
+}
+.swatch:hover{transform:translateY(-1px) scale(1.04)}
+.swatch.active{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--accent);z-index:2}
+
+.stat-meta{font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:8px}
+.stat-list{max-height:280px;overflow-y:auto;padding-right:2px}
+.stat-row{display:flex;align-items:center;gap:7px;font-size:11.5px;padding:3.5px 0;color:#5E5852}
+.stat-row .dot{width:11px;height:11px;border-radius:3px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.10)}
+.stat-row .code{width:26px;flex:none;color:#B0A89E;font-variant-numeric:tabular-nums;font-size:10.5px}
+.stat-row .sname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stat-row .bar{width:40px;height:4px;background:#F0ECE5;border-radius:2px;overflow:hidden;flex:none}
+.stat-row .bar i{display:block;height:100%;border-radius:2px}
+.stat-row b{width:32px;text-align:right;font-weight:600;color:#2A2724;font-variant-numeric:tabular-nums}
+.empty{font-size:11.5px;color:#B4ADA3;margin:4px 0}
+
+.about{margin-top:18px;padding:12px 13px 13px;border-radius:12px;background:#FAF7F2;border:1px solid #F0EAE1}
+.about-row{display:flex;align-items:baseline;justify-content:space-between}
+.about-row b{font-size:12.5px;font-weight:700;letter-spacing:.2px}
+.about-row span{font-size:10.5px;color:#B0A89E;letter-spacing:.6px}
+.about-author{margin-top:7px;font-size:11.5px;color:#544F49;letter-spacing:.2px}
+.about-note{margin-top:4px;font-size:10.5px;color:#B4ADA3;line-height:1.55}
+
+/* ===== Toast ===== */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);
+  background:#2A2724;color:#fff;font-size:12.5px;padding:9px 16px;border-radius:10px;
+  opacity:0;pointer-events:none;transition:.22s;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.2);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ===== 打印（A4 图纸页） ===== */
+#printSheet{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{height:auto;overflow:visible;background:#fff}
+  .app,.toast,input[type=file]{display:none !important}
+  #printSheet{
+    display:block !important;color:#2A2724;
+    font-family:'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+  #printSheet h1{font-size:17pt;margin:0 0 2mm;letter-spacing:.5mm}
+  #printSheet .meta{font-size:9pt;color:#7A736B;margin:0 0 4mm}
+  #printSheet .pic{text-align:center}
+  #printSheet .pic img{max-width:100%;max-height:168mm;border:1px solid #E3DCD2;border-radius:2mm}
+  #printSheet .legend-title{font-size:10pt;font-weight:700;margin:5mm 0 2mm}
+  #printSheet .legend{display:flex;flex-wrap:wrap;gap:1.5mm 5mm}
+  #printSheet .item{display:flex;align-items:center;gap:1.5mm;width:44mm;font-size:8.5pt;color:#3F3B36}
+  #printSheet .item i{width:3.6mm;height:3.6mm;border-radius:.8mm;flex:none;box-shadow:inset 0 0 0 .2mm rgba(0,0,0,.16)}
+  #printSheet .item b{margin-left:auto;font-variant-numeric:tabular-nums;color:#8A837A;font-weight:600}
+  #printSheet .foot{margin-top:6mm;padding-top:2mm;border-top:.3mm solid #EDE7DE;font-size:8pt;color:#A9A29A}
+}
+
+/* ===== 图层面板 ===== */.layer-tools{display:flex;gap:4px}
+.layer-tools button{
+  width:24px;height:24px;border-radius:7px;border:1px solid var(--line);background:#fff;
+  color:#7A736B;font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;
+}
+.layer-tools button:hover{background:#F5F1EA;color:var(--ink)}
+.layer-tools button:disabled{opacity:.32;cursor:not-allowed}
+#layerList{display:flex;flex-direction:column;gap:6px}
+.layer-row{
+  border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff;
+  display:grid;grid-template-columns:18px 1fr 58px 32px;align-items:center;gap:6px;
+  cursor:pointer;transition:.15s;
+}
+.layer-row.active{border-color:#F5B9AC;background:#FEF6F3;box-shadow:0 0 0 2px rgba(240,96,63,.07)}
+.layer-row .eye{
+  width:18px;height:18px;border:none;background:transparent;cursor:pointer;padding:0;
+  color:#C6BEB2;display:grid;place-items:center;border-radius:5px;
+}
+.layer-row .eye.on{color:#2F8B5F}
+.layer-row .lname{font-size:11.5px;color:#4A453F;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.layer-row .lname small{color:#B0A89E;font-size:9.5px;margin-left:4px}
+.layer-row input[type=range]{
+  width:58px;height:4px;-webkit-appearance:none;appearance:none;background:#EDE7DE;border-radius:3px;outline:none;
+}
+.layer-row input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:var(--accent);
+  cursor:pointer;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.22);
+}
+.layer-row .pct{font-size:10.5px;color:#9A938A;text-align:right;font-variant-numeric:tabular-nums}
+.layer-note{font-size:10.5px;color:#B4ADA3;line-height:1.55;margin-top:7px}
+
+/* ===== 色卡模式切换 ===== */
+.palette-mode{display:flex;gap:2px;background:#F1ECE4;border-radius:8px;padding:2px}
+.palette-mode button{
+  border:none;background:transparent;color:#8A837A;font-size:10.5px;font-weight:600;
+  padding:3px 7px;border-radius:6px;cursor:pointer;letter-spacing:.2px;white-space:nowrap;
+}
+.palette-mode button.on{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.09)}
+.swatches.dense{grid-template-columns:repeat(8,1fr);gap:4px}
+.swatches.dense .swatch{border-radius:5px}
+#paletteBox{max-height:48vh;overflow-y:auto;padding-right:2px}
+@media (max-width:900px){ #paletteBox{max-height:none} }
+
+/* ===== 响应式 ===== */
+@media (max-width:1080px){
+  .side{width:264px}
+}
+@media (max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100vh}
+  .topbar{flex-wrap:wrap;height:auto;padding:10px 12px;gap:10px}
+  .size-ctrl{order:3}
+  .workspace{flex-direction:column}
+  .rail{
+    width:auto;flex-direction:row;border-right:none;border-bottom:1px solid var(--line);
+    padding:8px 10px;overflow-x:auto;gap:10px;
+  }
+  .rail-group{flex-direction:row}
+  .rail-group + .rail-group{padding-top:0;padding-left:10px;border-top:none;border-left:1px solid #F1ECE4}
+  .stage{height:62vh;flex:none}
+  .side{width:auto;border-left:none;border-top:1px solid var(--line)}
+  .stat-list{max-height:none}
+  .lbl{display:none}
+}
+
+  .pal-ctrl{display:flex;flex-direction:column;gap:6px;padding:8px 12px 4px}
+  .pal-ctrl .palette-mode{width:100%}
+  .pal-ctrl .palette-mode button{flex:1;padding:5px 2px;font-size:11.5px}
+  .palette-mode[hidden]{display:none}
+  .stat-filter{display:flex;align-items:center;gap:6px;font-size:12px;color:#6B6157;margin:2px 0 8px;flex-wrap:wrap}
+  .stat-filter input{width:54px;border:1px solid var(--line);border-radius:7px;padding:3px 6px;font-size:12px;font-family:inherit}
+  .stat-filter button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 8px;font-size:11.5px;cursor:pointer;font-family:inherit;color:#4A4038}
+  .stat-filter button:hover{border-color:var(--accent);color:var(--accent)}
+  .stat-tools{font-size:11px;letter-spacing:.02em;color:#A79E93;margin:0 0 4px}
+  .erase-box{display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 0}
+  .erase-box input{width:38px;height:23px;text-align:center;font-size:11.5px;border:1px solid var(--line);border-radius:6px;background:#fff;color:#4A4038;font-family:inherit;-moz-appearance:textfield}
+  .erase-box input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(240,96,63,.14)}
+  .erase-box small{font-size:9px;color:#9C9389;line-height:1;white-space:nowrap}
+  #thrRow{margin-top:-2px;padding-top:8px;border-top:1px dashed var(--line)}
+  .stat-filter[hidden]{display:none}   /* flex 会盖掉 hidden，必须显式关掉 */
+  #thrRow input{width:44px}
+  #thrRow .thr-btns{display:flex;gap:6px;flex:1 1 100%}
+  #thrRow .thr-btns button{flex:1}
+  #calRow input{width:52px}
+  #calRow .chk,#autoThrRow .chk{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:#6B6157}
+  .stat-filter .chk input[type=checkbox]{width:auto;margin:0;accent-color:#F0603F}
+  .stat-filter select{border:1px solid var(--line);border-radius:7px;padding:3px 4px;font-size:11.5px;font-family:inherit;color:#4A4038;background:#fff;max-width:96px}
+  .gran-form{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;margin:2px 0 9px}
+  .gran-form label{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#5A5148}
+  .gran-form input{width:76px;border:1px solid #E0D8CD;border-radius:7px;padding:4px 6px;font:inherit;font-size:11.5px;background:#fff}
+  .gran-btns{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px}
+  .gran-sum{font-size:11.5px;color:#8C8478;margin-bottom:6px;line-height:1.7}
+  .gran-table{overflow:auto;flex:1;border:1px solid #EDE7DE;border-radius:9px;min-height:140px;max-height:44vh}
+  .gran-table table{width:100%;border-collapse:collapse;font-size:11px}
+  .gran-table th,.gran-table td{padding:4px 6px;text-align:right;border-bottom:1px solid #F2EDE5;white-space:nowrap}
+  .gran-table th{background:#FBF7F1;color:#8A837A;font-weight:600;position:sticky;top:0}
+  .gran-table td:first-child,.gran-table th:first-child{text-align:left}
+  .gran-table .gdot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+  .roi-card{position:absolute;right:12px;bottom:12px;z-index:9;width:min(268px,78%);background:rgba(255,253,250,.97);
+    border:1px solid #E4DCD1;border-radius:12px;box-shadow:0 8px 22px rgba(70,52,36,.14);padding:9px 11px 10px;
+    font-size:11.5px;color:#4A4038;line-height:1.75;backdrop-filter:blur(3px)}
+  .roi-card[hidden]{display:none}
+  .rc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
+  .rc-head b{font-size:12.5px;color:#2F8B5F;letter-spacing:.4px}
+  .rc-head button{border:0;background:none;color:#B0A79B;font-size:13px;cursor:pointer;padding:0 2px}
+  .rc-row b{color:#2A2724}
+  .diag.gran .diag-box{width:min(560px,94vw);max-height:86vh;display:flex;flex-direction:column}
+  .gran-form{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;margin:2px 0 9px}
+  .gran-form label{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#5A5148}
+  .gran-form input{width:74px;border:1px solid #E0D8CD;border-radius:7px;padding:4px 6px;font:inherit;font-size:11.5px;background:#fff}
+  .gran-btns{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px}
+  .gran-sum{font-size:11.5px;color:#8C8478;margin-bottom:6px}
+  .gran-table{overflow:auto;flex:1;border:1px solid #EDE7DE;border-radius:9px;min-height:120px}
+  .gran-table table{width:100%;border-collapse:collapse;font-size:11px}
+  .gran-table th,.gran-table td{padding:4px 6px;text-align:right;border-bottom:1px solid #F2EDE5;white-space:nowrap}
+  .gran-table th{background:#FBF7F1;color:#8A837A;font-weight:600;position:sticky;top:0}
+  .gran-table td:first-child,.gran-table th:first-child{text-align:left}
+  .gran-table .gdot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+  #hist{width:100%;height:92px;display:block;margin:0 0 8px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:crosshair;touch-action:manipulation}
+
+/* ===== 同色选择操作条 ===== */
+#selBar{position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(10px);display:flex;align-items:center;gap:10px;
+  background:#2E2A26;color:#fff;padding:9px 12px 9px 11px;border-radius:14px;box-shadow:0 10px 30px rgba(60,40,20,.30);
+  font-size:13px;z-index:60;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;max-width:min(94vw,600px)}
+#selBar.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+#selBar .sdot{width:18px;height:18px;border-radius:6px;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+#selBar .stxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+#selBar .stxt b{font-weight:700}
+#selBar button{border:0;border-radius:9px;padding:6px 11px;font-size:12.5px;font-family:inherit;cursor:pointer;background:#4A443D;color:#fff;white-space:nowrap}
+#selBar button.primary{background:var(--accent)}
+#selBar button.danger{background:#C9463C}
+#selBar button:hover{filter:brightness(1.08)}
+.stat-row.tap{cursor:pointer;border-radius:8px}
+.stat-row.tap:hover{background:#FBF5EC}
+@media (max-width:640px){#selBar{bottom:76px;gap:6px;padding:8px;font-size:12px}#selBar button{padding:6px 9px;font-size:12px}}
+  .modal{position:fixed;inset:0;background:rgba(28,25,22,.42);display:flex;align-items:center;justify-content:center;z-index:60;padding:18px}
+  .modal[hidden]{display:none}
+  .dlg{background:#fff;border-radius:14px;max-width:430px;width:100%;padding:18px 18px 14px;box-shadow:0 14px 44px rgba(0,0,0,.24)}
+  .dlg h3{margin:0 0 6px;font-size:15.5px;font-weight:700;color:#2B211B}
+  .dlg .hint{margin:0 0 12px;font-size:12px;color:#6B6157;line-height:1.65}
+  .opt-row{display:flex;gap:8px;margin-bottom:12px}
+  .opt{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 11px;text-align:left;cursor:pointer;font-family:inherit}
+  .opt b{display:block;font-size:13.5px;margin-bottom:3px;color:#2B211B}
+  .opt small{color:#8A8078;font-size:11.5px;line-height:1.5;display:block}
+  .opt.on{border-color:var(--accent);background:#FFF7F3;box-shadow:0 0 0 2px rgba(240,96,63,.12)}
+  .lvl-row{display:flex;gap:6px;margin:0 0 10px}
+  .lvl-row button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 4px;font-size:12.5px;cursor:pointer;font-family:inherit;color:#4A4038}
+  .lvl-row button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .dlg-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+  .dlg-foot button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;font-size:13px;cursor:pointer;font-family:inherit;color:#4A4038}
+  .dlg-foot button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===== 顶栏 ===== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo"><svg viewBox="14 8 72 76" aria-hidden="true"><g fill="#FF7BA9"><circle cx="34.61" cy="28.17" r="2.36"/><circle cx="39.74" cy="28.17" r="2.36"/><circle cx="60.26" cy="28.17" r="2.36"/><circle cx="65.39" cy="28.17" r="2.36"/><circle cx="29.48" cy="33.30" r="2.36"/><circle cx="34.61" cy="33.30" r="2.36"/><circle cx="39.74" cy="33.30" r="2.36"/><circle cx="44.87" cy="33.30" r="2.36"/><circle cx="50.00" cy="33.30" r="2.36"/><circle cx="55.13" cy="33.30" r="2.36"/><circle cx="60.26" cy="33.30" r="2.36"/><circle cx="65.39" cy="33.30" r="2.36"/><circle cx="70.52" cy="33.30" r="2.36"/><circle cx="29.48" cy="38.43" r="2.36"/><circle cx="34.61" cy="38.43" r="2.36"/><circle cx="39.74" cy="38.43" r="2.36"/><circle cx="44.87" cy="38.43" r="2.36"/><circle cx="50.00" cy="38.43" r="2.36"/><circle cx="55.13" cy="38.43" r="2.36"/><circle cx="60.26" cy="38.43" r="2.36"/><circle cx="65.39" cy="38.43" r="2.36"/><circle cx="70.52" cy="38.43" r="2.36"/><circle cx="29.48" cy="43.56" r="2.36"/><circle cx="34.61" cy="43.56" r="2.36"/><circle cx="39.74" cy="43.56" r="2.36"/><circle cx="44.87" cy="43.56" r="2.36"/><circle cx="50.00" cy="43.56" r="2.36"/><circle cx="55.13" cy="43.56" r="2.36"/><circle cx="60.26" cy="43.56" r="2.36"/><circle cx="65.39" cy="43.56" r="2.36"/><circle cx="70.52" cy="43.56" r="2.36"/><circle cx="29.48" cy="48.69" r="2.36"/><circle cx="34.61" cy="48.69" r="2.36"/><circle cx="39.74" cy="48.69" r="2.36"/><circle cx="44.87" cy="48.69" r="2.36"/><circle cx="50.00" cy="48.69" r="2.36"/><circle cx="55.13" cy="48.69" r="2.36"/><circle cx="60.26" cy="48.69" r="2.36"/><circle cx="65.39" cy="48.69" r="2.36"/><circle cx="70.52" cy="48.69" r="2.36"/><circle cx="34.61" cy="53.82" r="2.36"/><circle cx="39.74" cy="53.82" r="2.36"/><circle cx="44.87" cy="53.82" r="2.36"/><circle cx="50.00" cy="53.82" r="2.36"/><circle cx="55.13" cy="53.82" r="2.36"/><circle cx="60.26" cy="53.82" r="2.36"/><circle cx="65.39" cy="53.82" r="2.36"/><circle cx="39.74" cy="58.95" r="2.36"/><circle cx="44.87" cy="58.95" r="2.36"/><circle cx="50.00" cy="58.95" r="2.36"/><circle cx="55.13" cy="58.95" r="2.36"/><circle cx="60.26" cy="58.95" r="2.36"/><circle cx="44.87" cy="64.08" r="2.36"/><circle cx="50.00" cy="64.08" r="2.36"/><circle cx="55.13" cy="64.08" r="2.36"/><circle cx="50.00" cy="69.21" r="2.36"/></g><g fill="#FFFFFF"><circle cx="29.48" cy="28.17" r="2.36"/><circle cx="44.87" cy="28.17" r="2.36"/><circle cx="55.13" cy="28.17" r="2.36"/><circle cx="70.52" cy="28.17" r="2.36"/><circle cx="29.48" cy="53.82" r="2.36"/><circle cx="70.52" cy="53.82" r="2.36"/><circle cx="34.61" cy="58.95" r="2.36"/><circle cx="65.39" cy="58.95" r="2.36"/><circle cx="39.74" cy="64.08" r="2.36"/><circle cx="60.26" cy="64.08" r="2.36"/><circle cx="44.87" cy="69.21" r="2.36"/><circle cx="55.13" cy="69.21" r="2.36"/><circle cx="50.00" cy="74.34" r="2.36"/><circle cx="29.48" cy="23.04" r="2.36"/><circle cx="34.61" cy="23.04" r="2.36"/><circle cx="39.74" cy="23.04" r="2.36"/><circle cx="44.87" cy="23.04" r="2.36"/><circle cx="55.13" cy="23.04" r="2.36"/><circle cx="60.26" cy="23.04" r="2.36"/><circle cx="65.39" cy="23.04" r="2.36"/><circle cx="70.52" cy="23.04" r="2.36"/><circle cx="24.35" cy="28.17" r="2.36"/><circle cx="50.00" cy="28.17" r="2.36"/><circle cx="75.65" cy="28.17" r="2.36"/><circle cx="24.35" cy="33.30" r="2.36"/><circle cx="75.65" cy="33.30" r="2.36"/><circle cx="24.35" cy="38.43" r="2.36"/><circle cx="75.65" cy="38.43" r="2.36"/><circle cx="24.35" cy="43.56" r="2.36"/><circle cx="75.65" cy="43.56" r="2.36"/><circle cx="24.35" cy="48.69" r="2.36"/><circle cx="75.65" cy="48.69" r="2.36"/><circle cx="24.35" cy="53.82" r="2.36"/><circle cx="75.65" cy="53.82" r="2.36"/><circle cx="29.48" cy="58.95" r="2.36"/><circle cx="70.52" cy="58.95" r="2.36"/><circle cx="34.61" cy="64.08" r="2.36"/><circle cx="65.39" cy="64.08" r="2.36"/><circle cx="39.74" cy="69.21" r="2.36"/><circle cx="60.26" cy="69.21" r="2.36"/><circle cx="44.87" cy="74.34" r="2.36"/><circle cx="55.13" cy="74.34" r="2.36"/><circle cx="50.00" cy="79.48" r="2.36"/></g></svg></div>
+      <div>
+        <h1>快乐拼豆</h1>
+        <p>HAPPY FUSE BEADS</p>
+      </div>
+    </div>
+
+    <div class="size-ctrl">
+      <div class="shape-ctrl" id="shapeCtrl" title="图纸形状：方形 / 圆形">
+        <button data-shape="rect" class="on"><i>▢</i>方形</button>
+        <button data-shape="circle"><i>◯</i>圆形</button>
+      </div>
+      <label id="diamWrap" hidden>直径<input id="inpDiam" type="number" min="8" max="10000" value="30"></label>
+      <label>列<input id="inpCols" type="number" min="8" max="10000" value="30"></label>
+      <span class="x">×</span>
+      <label>行<input id="inpRows" type="number" min="8" max="10000" value="30"></label>
+      <button id="btnResize">应用</button>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="actions">
+      <button class="btn" id="btnImg" title="导入图片：可选绘图彩色或科研灰度">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5z"/></svg>
+        <span class="lbl">导入图片</span>
+      </button>
+      <button class="btn primary" id="btnPng" title="导出带坐标的拼豆图纸 PNG">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 16l5-5h-3V4H10v7H7l5 5zM5 18h14v2H5z"/></svg>
+        <span class="lbl">导出图纸</span>
+      </button>
+      <button class="btn" id="btnPrint" title="打印图纸或另存为 PDF（A4：图纸 + 备豆清单）">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 8H5a3 3 0 00-3 3v6h4v4h12v-4h4v-6a3 3 0 00-3-3zm-3 11H8v-5h8v5zm3-7.5a1 1 0 110 2 1 1 0 010-2zM18 3H6v4h12V3z"/></svg>
+        <span class="lbl">打印图纸</span>
+      </button>
+      <button class="btn ghost" id="btnSaveProj" title="保存工程文件（JSON）">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V7l-4-4zm-5 16a3 3 0 110-6 3 3 0 010 6zm3-10H5V5h10v4z"/></svg>
+      </button>
+      <button class="btn ghost" id="btnLoadProj" title="打开工程文件（JSON）">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-8l-2-2H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- ===== 工具条 ===== -->
+    <aside class="rail">
+      <div class="rail-group" id="toolGroup">
+        <button class="tool active" data-tool="pen" title="画笔 (B)">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+        </button>
+        <button class="tool" data-tool="eraser" title="橡皮擦 (E)：默认 3×3 共 9 格，选中后可在下方改边长（8 = 8×8 共 64 格，上不封顶）">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M15.14 3c-.51 0-1.02.2-1.41.59L2.59 14.73a2 2 0 000 2.83L6.44 21.4H20v-2H9.66l11.76-11.76a2 2 0 000-2.83L17.56 3.6c-.4-.4-.91-.6-1.42-.6z"/></svg>
+        </button>
+        <button class="tool" data-tool="fill" title="油漆桶填充 (G)">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M16.56 8.94L7.62 0 6.21 1.41l2.38 2.38-5.15 5.15a1.49 1.49 0 000 2.12l5.5 5.5a1.49 1.49 0 002.12 0l5.5-5.5c.59-.58.59-1.53 0-2.12zM5.21 10L10 5.21 14.79 10H5.21zM19 11.5s-2 2.17-2 3.5c0 1.1.9 2 2 2s2-.9 2-2c0-1.33-2-3.5-2-3.5z"/></svg>
+        </button>
+        <button class="tool" data-tool="picker" title="吸管取色 (I)">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M20.71 5.63l-2.34-2.34a1 1 0 00-1.41 0l-3.12 3.12-1.93-1.91-1.41 1.41 1.42 1.42L3 16.25V21h4.75l8.92-8.92 1.42 1.42 1.41-1.41-1.91-1.91 3.12-3.12c.4-.4.4-1.03 0-1.43zM6.92 19L5 17.08l8.06-8.06 1.92 1.92L6.92 19z"/></svg>
+        </button>
+        <button class="tool" data-tool="line" title="直线 (L)">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 20L20 4"/><circle cx="4" cy="20" r="1.9" fill="currentColor" stroke="none"/><circle cx="20" cy="4" r="1.9" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <button class="tool" data-tool="rect" title="矩形 (R)">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="5" width="16" height="14" rx="1.5"/></svg>
+        </button>
+        <button class="tool" data-tool="measure" title="测量：按住拖出一个矩形，松手给出这一块里的格数、面积、颜色种数、占比 (M)">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 15L15 3l6 6L9 21H3v-6z"/><path d="M7.5 10.5l2 2M10.5 7.5l2 2M13.5 4.5l2 2"/></svg>
+        </button>
+        <button class="tool" data-tool="same" title="同色选择：点一格即选中全部同色块 (S)">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.35 5.32 5.8.62-4.34 3.95 1.2 5.72L12 15.3l-5.01 2.91 1.2-5.72L3.85 8.54l5.8-.62L12 2.6z"/></svg>
+        </button>
+      </div>
+
+      <div class="rail-group" id="eraseGroup" hidden>
+        <div class="erase-box" title="橡皮擦边长：填 3 就是 3×3 共 9 格，填 8 就是 8×8 共 64 格，想多大填多大，上不封顶">
+          <input id="eraseN" type="number" min="1" max="2000" step="1" value="3" inputmode="numeric"
+                 title="橡皮擦边长（格）：输入 3 = 3×3 共 9 格；输入 8 = 8×8 共 64 格；可任意输入，上不封顶">
+          <small id="eraseSq" title="当前橡皮擦一次擦掉的格子数">9 格</small>
+        </div>
+      </div>
+
+      <div class="rail-group">
+        <button class="tool on" id="tgGrid" title="显示 / 隐藏网格">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 0h7v7h-7v-7z"/></svg>
+        </button>
+        <button class="tool" id="tgBead" title="珠粒预览（圆珠效果）">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="8" r="4.2"/><circle cx="16" cy="8" r="4.2" opacity=".55"/><circle cx="8" cy="16" r="4.2" opacity=".55"/><circle cx="16" cy="16" r="4.2"/></svg>
+        </button>
+        <button class="tool" id="tgMirror" title="左右对称绘制">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2 2.6"/><path d="M8.5 8L4 12l4.5 4"/><path d="M15.5 8l4.5 4-4.5 4"/></svg>
+        </button>
+      </div>
+
+      <div class="rail-group">
+        <button class="tool" id="btnUndo" title="撤销 (Ctrl+Z)">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
+        </button>
+        <button class="tool" id="btnRedo" title="重做 (Ctrl+Shift+Z)">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z"/></svg>
+        </button>
+        <button class="tool" id="btnClear" title="清空画布">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19a2 2 0 002 2h8a2 2 0 002-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+        </button>
+        <button class="tool" id="btnZoomIn" title="放大">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5v12M5 11h12"/></svg>
+        </button>
+        <button class="tool" id="btnZoomOut" title="缩小">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 11h12"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ===== 画布 ===== -->
+    <section class="stage">
+      <div class="canvas-wrap" id="wrap">
+        <canvas id="board"></canvas>
+        <div class="roi-card" id="roiCard" hidden></div>
+        <div class="zoom-hint" id="zoomHint" hidden></div>
+      </div>
+      <div class="stage-bar">
+        <span id="hint">左键涂抹 · 右键吸色 · Ctrl + 滚轮缩放</span>
+        <span id="posInfo">—</span>
+      </div>
+    </section>
+
+    <!-- ===== 右侧：调色板 + 统计 ===== -->
+    <aside class="side">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>调色板</h2>
+          <div class="cur"><i id="curSwatch"></i><b id="curName">R04</b></div>
+        </div>
+        <div class="pal-ctrl">
+          <div class="palette-mode" id="palKind">
+            <button data-kind="color" class="on">彩色</button>
+            <button data-kind="gray">灰度</button>
+          </div>
+          <div class="palette-mode" id="palMode">
+            <button data-mode="32" class="on">32 色</button>
+            <button data-mode="128">128 色</button>
+            <button data-mode="256">256 色</button>
+          </div>
+          <div class="palette-mode" id="palModeGray" hidden>
+            <button data-mode="8">8 级</button>
+            <button data-mode="16" class="on">16 级</button>
+            <button data-mode="32">32 级</button>
+          </div>
+        </div>
+        <div id="paletteBox"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>图层</h2>
+          <div class="layer-tools">
+            <button id="btnAddLayer" title="新建图层（叠加在上方）">＋</button>
+            <button id="btnDelLayer" title="删除当前图层">－</button>
+          </div>
+        </div>
+        <div id="layerList"></div>
+        <div class="layer-note">点一行选中该层，画笔只作用于选中层；滑块调该层不透明度。</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>用豆统计</h2>
+          <span class="cur"><b id="totalInfo">0 颗</b></span>
+        </div>
+        <div class="stat-meta" id="statMeta"></div>
+        <div class="stat-filter" id="calRow">
+          <span>标尺 1 颗 =</span>
+          <input id="inpMm" type="number" min="0" step="0.1" value="5"
+                 title="一颗豆的边长（毫米）：常见 5mm 拼豆填 5，迷你豆 2.6；填 0 表示不做物理尺寸换算">
+          <span>mm</span>
+          <label class="chk" title="勾选后导出的 PNG 图纸与打印稿会画一段标尺，并注明 1 颗等于多少毫米">
+            <input type="checkbox" id="chkScale" checked> 出图带比例尺
+          </label>
+        </div>
+        <div class="stat-tools">科研工具 · 按颗数筛选 / 清理杂色 / CSV / 直方图 / 灰度阈值 / 自动阈值 / 颗粒分析</div>
+        <div class="stat-filter">
+          <span>筛选 ≥</span>
+          <input id="statMin" type="number" min="0" step="1" value="0">
+          <span>颗</span>
+          <button id="btnStatCsv" title="导出颜色统计 CSV：色号、名称、HEX、RGB、颗数、占比">CSV</button>
+          <button id="btnStatMerge" title="把少于该颗数的杂色合并到最接近的主色">清理杂色</button>
+        </div>
+        <canvas id="hist" height="92" title="灰度模式：点柱子设下限、Shift + 点设上限；彩色模式：各颜色颗数分布"></canvas>
+        <div class="stat-filter" id="thrRow" hidden>
+          <span>灰度阈值</span>
+          <input id="thrLo" type="number" min="1" max="32" value="1" title="下限级数">
+          <span>–</span>
+          <input id="thrHi" type="number" min="1" max="32" value="16" title="上限级数">
+          <span>级</span>
+          <span class="thr-btns">
+            <button id="btnThrSel" title="把灰度落在阈值区间内的色块全部选中">选中区间内</button>
+            <button id="btnThrDel" title="删除灰度落在阈值区间之外的色块">删除区间外</button>
+          </span>
+        </div>
+        <div class="stat-filter" id="autoThrRow" hidden>
+          <span>自动</span>
+          <select id="thrAlgo" title="与 ImageJ Auto Threshold 同名的算法，按当前灰度直方图算出分界级数">
+            <option value="default">Default</option>
+            <option value="otsu">Otsu</option>
+            <option value="triangle">Triangle</option>
+            <option value="li">Li</option>
+            <option value="isodata">IsoData</option>
+            <option value="maxentropy">MaxEntropy</option>
+            <option value="minerror">MinError</option>
+            <option value="mean">Mean</option>
+          </select>
+          <button id="btnThrAuto" title="按所选算法算阈值，并选中分界以上的亮部（可勾反向改选暗部）">计算并选中</button>
+          <label class="chk" title="勾选后改为选中分界以下的暗部">
+            <input type="checkbox" id="thrInv"> 反向
+          </label>
+        </div>
+        <div class="stat-filter" id="granRow">
+          <button id="btnGran" title="把同色相连的色块当成颗粒，逐个算面积、周长、圆形度、质心">颗粒分析…</button>
+          <span class="stat-tools" style="margin:0">按颜色分别找连通块</span>
+        </div>
+        <div class="stat-list" id="statList"></div>
+      </div>
+
+      <div class="about">
+        <div class="about-row"><b>快乐拼豆</b><span>v2.2</span></div>
+        <div class="about-author">作者 · 宋昌平（九三学社社员）、宋昕祎</div>
+        <div class="about-note">纯本地离线运行，绘制、配色与统计都在本机完成，不上传任何数据。</div>
+        <div class="about-note">彩色 32 / 128 / 256 三档用于摆豆图纸；灰度 8 / 16 / 32 级用于科研像素分类——按色块颗数筛选、清理杂色、灰度阈值区间选中/剔除、导出 CSV，流程对标 ImageJ 的颜色计数与阈值分析。</div>
+        <div class="about-note">圆形图纸：圆外不能落笔，圆边上的格子按圆裁切只显示圆内那一部分，圆内不留白缝，出图时圆外同样干净。</div>
+        <div class="about-note">同色选择（工具条星形按钮，或按 S）：点任意一格即选中当前图层全部同色块，可一次性换成当前色或整批删除；点统计面板里的颜色行也能直接选中。</div>
+        <div class="about-note">测量（工具条尺子按钮，或按 T）：按住拖出一块矩形，松手给出格数、已摆颗数、填充率、颜色种数、周长、占全图比例与物理尺寸。</div>
+        <div class="about-note">直方图（统计面板中部）：灰度模式点柱子设下限、Shift + 点设上限，柱上虚线就是当前阈值；彩色模式显示各颜色颗数分布。</div>
+        <div class="about-note">自动阈值：Default / Otsu / Triangle / Li / IsoData / MaxEntropy / MinError / Mean 八种与 ImageJ 同名的算法，算完直接选中亮部（可勾反向选暗部）。</div>
+        <div class="about-note">标尺与颗粒分析：填「1 颗 = N mm」后统计与 CSV 会带物理面积，导出图纸自动画比例尺；颗粒分析按连通域给出每个颗粒的面积、周长、圆形度，可按范围筛选后统一换色或删除。</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal" id="granDlg" hidden>
+  <div class="dlg" style="width:min(560px,94vw);max-height:86vh;display:flex;flex-direction:column">
+    <h3>颗粒分析（连通域）</h3>
+    <p class="hint">把同色相连的色块当成一个颗粒，逐个测量面积、周长、圆形度；可按面积和圆形度筛掉噪点或背景大块。</p>
+    <div class="gran-form">
+      <label title="小于这个颗数的颗粒不计（去噪点）">最小面积 <input id="granMinA" type="number" min="1" value="1"> 颗</label>
+      <label title="大于这个颗数的颗粒不计（去背景大块）">最大面积 <input id="granMaxA" type="number" min="1" value="999999"> 颗</label>
+      <label title="圆形度 = 4π×面积 ÷ 周长²，正圆 = 1，越接近 1 越圆">最小圆形度 <input id="granCirc" type="number" min="0" max="1" step="0.05" value="0"></label>
+    </div>
+    <div class="gran-btns">
+      <button class="primary" id="btnGranRun">开始分析</button>
+      <button id="btnGranCsv" title="把颗粒清单导出成 CSV">导出 CSV</button>
+      <button id="btnGranSel" title="把这些颗粒的格子选中，再用底部操作条统一换色或删除">选中这些颗粒</button>
+      <button id="granClose">关闭</button>
+    </div>
+    <div class="gran-sum" id="granSum">还没分析</div>
+    <div class="gran-table" id="granTable"></div>
+  </div>
+</div>
+
+<div class="modal" id="importDlg" hidden>
+  <div class="dlg">
+    <h3>导入图片：先选用途</h3>
+    <p class="hint" id="impHint"></p>
+    <div class="opt-row">
+      <button class="opt on" id="impColorBtn"><b>绘图彩色</b><small>吸附到拼豆色卡，出图纸、算备豆</small></button>
+      <button class="opt" id="impGrayBtn"><b>科研灰度</b><small>按亮度分级，做像素分类与计数筛选</small></button>
+    </div>
+    <div class="lvl-row" id="impLv"></div>
+    <p class="hint" id="impNote" style="margin-bottom:8px"></p>
+    <div class="dlg-foot">
+      <button id="impCancel">取消</button>
+      <button class="primary" id="impGo">选图片并转换</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+  <!-- 同色选择操作条 -->
+  <div id="selBar">
+    <i class="sdot"></i>
+    <span class="stxt"></span>
+    <button class="primary" id="selReplace" title="把选中的同色块换成当前调色板选中的颜色">替换为当前色</button>
+    <button class="danger" id="selDelete" title="删除选中的同色块">删除</button>
+    <button id="selCancel">取消</button>
+  </div>
+<div id="printSheet"></div>
+<input type="file" id="fileImg" accept="image/*" hidden>
+<input type="file" id="fileProj" accept=".json,application/json" hidden>
+
+<script>
+/* ==========================================================
+   快乐拼豆 · 单文件应用
+   ========================================================== */
+(function(){
+'use strict';
+
+/* ---------- 1. 色卡 ---------- */
+const BASE_GROUPS = [
+  { name:'基础中性', colors:[
+    {code:'N01',name:'纯白',hex:'#FFFFFF'},
+    {code:'N02',name:'米白',hex:'#F7EFE3'},
+    {code:'N03',name:'浅灰',hex:'#D3D5D9'},
+    {code:'N04',name:'中灰',hex:'#9AA0A6'},
+    {code:'N05',name:'深灰',hex:'#5C626B'},
+    {code:'N06',name:'墨黑',hex:'#26272B'}
+  ]},
+  { name:'红粉系', colors:[
+    {code:'R01',name:'正红',hex:'#E23B3B'},
+    {code:'R02',name:'珊瑚',hex:'#F2705C'},
+    {code:'R03',name:'蜜桃',hex:'#FFA98A'},
+    {code:'R04',name:'玫粉',hex:'#E8547E'},
+    {code:'R05',name:'浅粉',hex:'#FFB7CC'},
+    {code:'R06',name:'酒红',hex:'#9C2B3E'}
+  ]},
+  { name:'橙黄系', colors:[
+    {code:'O01',name:'亮橙',hex:'#FF8A2B'},
+    {code:'O02',name:'琥珀',hex:'#E0912F'},
+    {code:'O03',name:'明黄',hex:'#FFD23F'},
+    {code:'O04',name:'奶油黄',hex:'#FBE7A1'},
+    {code:'O05',name:'焦糖',hex:'#B96E2B'}
+  ]},
+  { name:'绿系', colors:[
+    {code:'G01',name:'嫩绿',hex:'#8FD14F'},
+    {code:'G02',name:'草绿',hex:'#3FA24A'},
+    {code:'G03',name:'森林绿',hex:'#1F6E4A'},
+    {code:'G04',name:'薄荷',hex:'#A9E0C8'},
+    {code:'G05',name:'黄绿',hex:'#CFE06E'}
+  ]},
+  { name:'蓝紫系', colors:[
+    {code:'B01',name:'天蓝',hex:'#6FC3EE'},
+    {code:'B02',name:'亮蓝',hex:'#2F80ED'},
+    {code:'B03',name:'深海蓝',hex:'#1B4F8F'},
+    {code:'B04',name:'雾蓝',hex:'#B7D5EA'},
+    {code:'B05',name:'紫罗兰',hex:'#8A6FD1'},
+    {code:'B06',name:'淡紫',hex:'#CBB6EC'},
+    {code:'B07',name:'青蓝',hex:'#2FA8A0'}
+  ]},
+  { name:'棕肤系', colors:[
+    {code:'S01',name:'肤色',hex:'#F3D5B5'},
+    {code:'S02',name:'浅棕',hex:'#DCB08A'},
+    {code:'S03',name:'棕',hex:'#A97245'},
+    {code:'S04',name:'深棕',hex:'#6B4630'},
+    {code:'S05',name:'灰粉',hex:'#C9A9A6'}
+  ]}
+];
+
+const BASE_CELL = 20, PAD_L = 26, PAD_T = 26, PAD_R = 12, PAD_B = 12;
+const LS_KEY = 'perler-studio-v1';
+const VER = '2.2';
+const AUTHOR = '宋昌平（九三学社社员）、宋昕祎';
+const MAX_COLS = 10000, MAX_ROWS = 10000;
+const MAX_LAYERS = 8;
+
+/* ---------- 1b. 256 色扩展色卡（前 34 色与基础色卡完全一致，索引向后追加） ---------- */
+function hsl2hex(h, s, l){
+  h = ((h % 360) + 360) % 360 / 60;
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(h % 2 - 1));
+  const m = l - c / 2;
+  let r = 0, g = 0, b = 0;
+  if(h < 1){ r = c; g = x; }
+  else if(h < 2){ r = x; g = c; }
+  else if(h < 3){ g = c; b = x; }
+  else if(h < 4){ g = x; b = c; }
+  else if(h < 5){ r = x; b = c; }
+  else { r = c; b = x; }
+  return rgbToHex(Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255));
+}
+
+const EXT_HUES = [
+  ['红', 352], ['朱红', 8], ['橙', 20], ['橘黄', 32], ['琥珀', 44], ['黄', 52],
+  ['柠檬', 62], ['黄绿', 74], ['草绿', 88], ['绿', 104], ['深绿', 122], ['松绿', 142],
+  ['青绿', 158], ['青', 172], ['湖蓝', 186], ['天蓝', 198], ['蓝', 210], ['宝蓝', 222],
+  ['靛蓝', 236], ['蓝紫', 250], ['紫', 266], ['紫罗兰', 282], ['品红', 300], ['玫紫', 320]
+];
+const EXT_TONES = [
+  ['暗', 0.75, 0.24], ['深', 0.85, 0.32], ['浓', 0.92, 0.44], ['标准', 0.70, 0.42],
+  ['中', 0.60, 0.52], ['中浅', 0.50, 0.62], ['浅', 0.38, 0.74], ['极浅', 0.30, 0.86]
+];
+const NEUTRAL_NAMES = ['柔红', '柔橙', '柔黄', '柔绿', '柔青', '柔湖蓝', '柔天蓝', '柔蓝', '柔紫', '柔紫红', '柔玫', '柔粉'];
+
+function buildExtended(offset){
+  const out = [];
+  const zones = [];
+  const all = [];
+  const push = function(name, hex){
+    out.push({ code:'E' + String(out.length + 1).padStart(3, '0'), name:name, hex:hex, lv:out.length < 94 ? 1 : 2 });
+    return offset + out.length - 1;
+  };
+  EXT_HUES.forEach(function(hz){
+    EXT_TONES.forEach(function(t){
+      all.push(push(hz[0] + '·' + t[0], hsl2hex(hz[1], t[1], t[2])));
+    });
+  });
+  zones.push({ name:'扩展色 192 色 · 每行一个色相（暗 → 极浅）', items:all, ext:true, dense:true });
+  const neutral = [];
+  for(let i = 0; i < 12; i++){
+    const l = 0.05 + i * 0.0818;
+    neutral.push(push('中性灰 ' + Math.round(l * 100) + '%', hsl2hex(0, 0, l)));
+  }
+  for(let i = 0; i < 12; i++){
+    neutral.push(push(NEUTRAL_NAMES[i], hsl2hex(i * 30, 0.18, 0.62)));
+  }
+  const skins = ['浅肤', '米肤', '肤', '深肤', '深棕', '暗棕'];
+  const skinL = [0.88, 0.78, 0.68, 0.58, 0.46, 0.34];
+  for(let i = 0; i < skins.length; i++){
+    neutral.push(push(skins[i], hsl2hex(28, 0.34, skinL[i])));
+  }
+  zones.push({ name:'中性 · 肤色 30 色', items:neutral, ext:true, dense:true });
+  return { items:out, zones:zones };
+}
+
+let palette = [];
+let groups = [];
+let customGroupIdx = -1;
+let customSeq = 0;
+let BASE_COUNT = 34;
+const rgbCache = new Map();
+
+/* ---------- 2. 状态 ---------- */
+const S = {
+  cols: 30,
+  rows: 30,
+  shape: 'rect',       // 'rect' 方形 / 'circle' 圆形
+  diam: 30,            // 圆形图纸直径（格），圆形时画布必为 diam × diam
+  layers: [],          // 自下而上，末尾为最上层
+  active: 0,           // 当前选中层
+  grid: null,          // 指向当前层的 grid，绘制逻辑沿用
+  tool: 'pen',
+  color: 0,
+  showGrid: true,
+  bead: false,
+  mirror: false,
+  zoom: 1,
+  mode: 'color',
+  palMode: '32',
+  hover: null,
+  selHits: null,      // 同色选择命中的格子索引
+  selColor: -1,       // 命中的颜色索引
+  eraseN: 3,          // 橡皮擦边长（格）：3 = 3×3 共 9 格，可任意输入
+  mmPerBead: 5,       // 一颗豆的边长（毫米），用于物理尺寸换算
+  roi: null           // 测量选区 {x,y,w,h}（格）
+};
+
+/* 图层数据 */
+function makeLayer(name){
+  return {
+    name: name,
+    opacity: 1,
+    visible: true,
+    grid: new Int16Array(S.cols * S.rows).fill(-1),
+    cv: null, ictx: null, img: null, dirty: true
+  };
+}
+
+function layerCount(){ return S.layers.length; }
+function curLayer(){ return S.layers[S.active]; }
+
+/* 格子数够大时走像素缓存路径（每层一张 cols×rows 的小画布，放大后贴图） */
+function pixelMode(){ return S.cols * S.rows > 40000; }
+
+/* 圆形图纸：圆内格子才能落笔，圆外不显示、不统计、不导出 */
+let shapeMask = null;                 // 1 = 圆内可画（超大画布不建表，实时判断以省内存）
+function rebuildShapeMask(){
+  if(S.shape !== 'circle'){ shapeMask = null; return; }
+  const n = S.cols * S.rows;
+  if(n > 4000000){ shapeMask = null; return; }
+  const R = S.diam / 2 + 0.7075;      // 把格角算进来：与圆有交集的边缘格也算圆内
+  const R2 = R * R;
+  const cx = S.cols / 2, cy = S.rows / 2;
+  const m = new Uint8Array(n);
+  for(let y = 0; y < S.rows; y++){
+    const dy = y + 0.5 - cy;
+    const row = y * S.cols;
+    for(let x = 0; x < S.cols; x++){
+      const dx = x + 0.5 - cx;
+      if(dx * dx + dy * dy <= R2) m[row + x] = 1;
+    }
+  }
+  shapeMask = m;
+}
+function inCircle(x, y){
+  const R = S.diam / 2 + 0.7075;       // 边缘格：只要与圆有交集就允许落笔，绘制时按圆裁切
+  const dx = x + 0.5 - S.cols / 2, dy = y + 0.5 - S.rows / 2;
+  return dx * dx + dy * dy <= R * R;
+}
+function inShape(x, y){
+  if(S.shape !== 'circle') return true;
+  if(x < 0 || y < 0 || x >= S.cols || y >= S.rows) return false;
+  if(shapeMask) return shapeMask[y * S.cols + x] === 1;
+  return inCircle(x, y);
+}
+function shapeLabel(){ return S.shape === 'circle' ? '圆形 ⌀' + S.diam : '方形 ' + S.cols + '×' + S.rows; }
+
+/* 超大画布（400 万格以上）改用缩小位图：每层最长边 THUMB_MAX 像素，
+   内存从"格数 × 4 字节"降到固定十几 MB，缩略浏览、导入、导出都不卡 */
+const THUMB_MAX = 2048;
+function thumbSize(){
+  const n = S.cols * S.rows;
+  if(n <= 4000000) return { w: S.cols, h: S.rows };
+  const k = THUMB_MAX / Math.max(S.cols, S.rows);
+  return { w: Math.max(8, Math.round(S.cols * k)), h: Math.max(8, Math.round(S.rows * k)) };
+}
+function thumbMode(){ return S.cols * S.rows > 4000000; }
+
+/* 尺寸或路径变化后重建缓存 */
+function syncLayerBuffers(){
+  const fast = pixelMode();
+  const ts = thumbSize();
+  S.layers.forEach(function(L){
+    if(!fast){ L.cv = null; L.ictx = null; L.img = null; L.dirty = true; return; }
+    if(!L.cv || L.cv.width !== ts.w || L.cv.height !== ts.h){
+      L.cv = document.createElement('canvas');
+      L.cv.width = ts.w;
+      L.cv.height = ts.h;
+      L.ictx = L.cv.getContext('2d');
+      L.img = L.ictx.createImageData(ts.w, ts.h);
+      fillLayerPixels(L);
+    }
+    L.dirty = true;
+  });
+}
+
+/* 依据 grid 全量重刷某层的像素缓存（可能是缩小位图） */
+function fillLayerPixels(L){
+  if(!L.img) return;
+  const d = L.img.data;
+  d.fill(0);
+  const tw = L.img.width, th = L.img.height;
+  const same = (tw === S.cols && th === S.rows);
+  for(let y = 0; y < S.rows; y++){
+    const py = same ? y : Math.floor(y * th / S.rows);
+    const row = y * S.cols;
+    for(let x = 0; x < S.cols; x++){
+      const v = L.grid[row + x];
+      if(v < 0) continue;
+      const px = same ? x : Math.floor(x * tw / S.cols);
+      const o = (py * tw + px) * 4;
+      const c = paletteRgb(v);
+      if(!c){ d[o + 3] = 0; continue; }
+      d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+    }
+  }
+  L.dirty = true;
+}
+
+function resetLayers(n){
+  S.layers = [];
+  for(let i = 0; i < n; i++) S.layers.push(makeLayer('图层 ' + (i + 1)));
+  S.active = n - 1;
+  S.grid = S.layers[S.active].grid;
+  syncLayerBuffers();
+}
+
+function setActiveLayer(i){
+  if(i < 0 || i >= S.layers.length) return;
+  S.active = i;
+  S.grid = S.layers[i].grid;
+  renderLayers();
+  renderStats();
+  requestRender();
+}
+
+let undoStack = [];
+let redoStack = [];
+let drag = null;
+let rafId = null;
+let saveTimer = null;
+
+const canvas = document.getElementById('board');
+const ctx = canvas.getContext('2d');
+const wrap = document.getElementById('wrap');
+
+/* ---------- 3. 工具函数 ---------- */
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+
+function hexToRgb(hex){
+  let h = hex.replace('#','');
+  if(h.length === 3) h = h.split('').map(c => c + c).join('');
+  const n = parseInt(h, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function rgbToHex(r, g, b){
+  return '#' + [r, g, b].map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
+function paletteRgb(i){
+  if(!rgbCache.has(i)) rgbCache.set(i, hexToRgb(palette[i].hex));
+  return rgbCache.get(i);
+}
+
+function nearestColorIdx(r, g, b, limit){
+  const n = limit || palette.length;
+  let best = 0, bestD = Infinity;
+  for(let i = 0; i < n; i++){
+    const c = paletteRgb(i);
+    const dr = r - c[0], dg = g - c[1], db = b - c[2];
+    const d = dr * dr * 2 + dg * dg * 4 + db * db * 3;
+    if(d < bestD){ bestD = d; best = i; }
+  }
+  return best;
+}
+
+function nearestIdx(r, g, b){
+  let best = 0, bd = Infinity;
+  const lim = palLim();
+  const gray = (S.mode === 'gray');
+  for(let i = 0; i < palette.length; i++){
+    if(!gray && (palette[i].lv || 0) > lim) continue;
+    const c = paletteRgb(i);
+    const dr = r - c[0], dg = g - c[1], db = b - c[2];
+    const d = dr * dr * 2 + dg * dg * 4 + db * db * 3;
+    if(d < bd){ bd = d; best = i; }
+  }
+  return best;
+}
+
+function rrPath(x, y, w, h, r){
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function linePoints(x0, y0, x1, y1){
+  const pts = [];
+  let dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+  const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let err = dx - dy;
+  for(;;){
+    pts.push([x0, y0]);
+    if(x0 === x1 && y0 === y1) break;
+    const e2 = 2 * err;
+    if(e2 > -dy){ err -= dy; x0 += sx; }
+    if(e2 < dx){ err += dx; y0 += sy; }
+  }
+  return pts;
+}
+
+function rectPoints(x0, y0, x1, y1){
+  const pts = [];
+  const ax = Math.min(x0, x1), bx = Math.max(x0, x1);
+  const ay = Math.min(y0, y1), by = Math.max(y0, y1);
+  for(let x = ax; x <= bx; x++){ pts.push([x, ay]); pts.push([x, by]); }
+  for(let y = ay; y <= by; y++){ pts.push([ax, y]); pts.push([bx, y]); }
+  return pts;
+}
+
+/* ---------- 4. 调色板管理 ---------- */
+let colorPalette = [];
+let grayPal = [];
+
+function initPalette(){
+  const arr = [];
+  groups = BASE_GROUPS.map(function(g){
+    const items = g.colors.map(function(c){
+      // 32 色档：B07 青蓝、S05 灰粉 只在 128 色及以上提供
+      arr.push({ code:c.code, name:c.name, hex:c.hex, lv:(c.code === 'B07' || c.code === 'S05') ? 1 : 0 });
+      return arr.length - 1;
+    });
+    return { name:g.name, items:items, ext:false };
+  });
+  BASE_COUNT = arr.length;
+  const ext = buildExtended(BASE_COUNT);
+  ext.items.forEach(function(c){ arr.push(c); });
+  groups = groups.concat(ext.zones);
+  colorPalette = arr;
+  palette = arr;
+  customGroupIdx = -1;
+  rgbCache.clear();
+}
+
+/* 灰度色板：8 / 16 / 32 级，黑 → 白等分 */
+const grayCache = {};
+function grayList(level){
+  const key = 'g' + level;
+  if(grayCache[key]) return grayCache[key];
+  const out = [];
+  const n = Math.max(2, level | 0);
+  for(let i = 0; i < n; i++){
+    const v = Math.round(i * 255 / (n - 1));
+    out.push({ code:'G' + String(i + 1).padStart(2, '0'), name:'灰度 ' + (i + 1) + '/' + n, hex:rgbToHex(v, v, v), lv:0 });
+  }
+  grayCache[key] = out;
+  return out;
+}
+
+function palLabel(){ return S.mode === 'gray' ? '灰度 ' + S.palMode + ' 级' : '彩色 ' + S.palMode + ' 色'; }
+
+function palLim(){
+  if(S.mode === 'gray') return 0;
+  return S.palMode === '32' ? 0 : S.palMode === '128' ? 1 : 2;
+}
+
+function anyPainted(){
+  for(let k = 0; k < S.layers.length; k++){
+    const g = S.layers[k].grid;
+    for(let i = 0; i < g.length; i++){ if(g[i] >= 0) return true; }
+  }
+  return false;
+}
+
+/* 切换色卡模式：mode='color'|'gray'，level 为档位数字串 */
+function switchPalette(mode, level, remap){
+  const oldPal = palette.slice();
+  const had = remap && anyPainted();
+  if(mode === S.mode && String(level) === S.palMode){
+    if(had) remapLayers(oldPal);
+    return;
+  }
+  if(had) pushHistory();
+  S.mode = mode;
+  S.palMode = String(level);
+  if(mode === 'gray'){
+    grayPal = grayList(+S.palMode);
+    palette = grayPal;
+  } else {
+    palette = colorPalette;
+  }
+  rgbCache.clear();
+  if(had) remapLayers(oldPal);
+  if(S.color >= palette.length || S.color < 0) S.color = 0;
+  renderPalette();
+  renderStats();
+  render();
+  toast(mode === 'gray'
+    ? '已切换为灰度 ' + S.palMode + ' 级（现有豆子按亮度重新分级，可撤销）'
+    : '已切换为彩色 ' + S.palMode + ' 色卡');
+}
+
+/* 把已有豆子按新色板重新映射（旧索引 → 最近的新色） */
+function remapLayers(oldPal){
+  const mapIdx = new Map();
+  const n = S.cols * S.rows;
+  let changed = false;
+  for(let k = 0; k < S.layers.length; k++){
+    const g = S.layers[k].grid;
+    for(let i = 0; i < n; i++){
+      const v = g[i];
+      if(v < 0) continue;
+      let nv = mapIdx.get(v);
+      if(nv === undefined){
+        const src = oldPal[v];
+        if(src){
+          const c = hexToRgb(src.hex);
+          nv = nearestIdx(c[0], c[1], c[2]);
+        } else {
+          nv = 0;
+        }
+        mapIdx.set(v, nv);
+      }
+      if(nv !== v){ g[i] = nv; changed = true; }
+    }
+  }
+  if(changed) S.layers.forEach(function(L){ fillLayerPixels(L); });
+}
+
+function ensureCustomGroup(){
+  if(customGroupIdx < 0 || !groups[customGroupIdx]){
+    groups.push({ name:'自定义', items:[] });
+    customGroupIdx = groups.length - 1;
+  }
+}
+
+function addCustomColor(hex){
+  hex = hex.toUpperCase();
+  const exist = palette.findIndex(p => p.hex.toUpperCase() === hex);
+  if(exist >= 0) return exist;
+  ensureCustomGroup();
+  customSeq++;
+  palette.push({ code:'C' + String(customSeq).padStart(2,'0'), name:'自定义' + customSeq, hex:hex, lv:2 });
+  const idx = palette.length - 1;
+  groups[customGroupIdx].items.push(idx);
+  return idx;
+}
+
+/* ---------- 5. 网格操作 ---------- */
+/* 把某格写进所属层的像素缓存（仅大画布路径需要） */
+function paintCell(L, x, y, v){
+  L.dirty = true;
+  if(!L.img) return;
+  const tw = L.img.width, th = L.img.height;
+  const px = (tw === S.cols) ? x : Math.floor(x * tw / S.cols);
+  const py = (th === S.rows) ? y : Math.floor(y * th / S.rows);
+  const o = (py * tw + px) * 4;
+  const d = L.img.data;
+  if(v < 0){ d[o + 3] = 0; return; }
+  const c = paletteRgb(v);
+  d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+}
+
+function setCell(x, y, v){
+  if(x < 0 || y < 0 || x >= S.cols || y >= S.rows) return;
+  if(!inShape(x, y)) return;                 // 圆形图纸：圆外不落笔
+  const L = curLayer();
+  L.grid[y * S.cols + x] = v;
+  paintCell(L, x, y, v);
+  if(S.mirror){
+    const mx = S.cols - 1 - x;
+    if(mx >= 0 && mx !== x){
+      L.grid[y * S.cols + mx] = v;
+      paintCell(L, mx, y, v);
+    }
+  }
+}
+
+function strokeLine(x0, y0, x1, y1, v){
+  linePoints(x0, y0, x1, y1).forEach(p => setCell(p[0], p[1], v));
+}
+
+/* 橡皮擦：以落点为中心擦掉 N×N 格（N = S.eraseN，默认 3），圆外格子自动跳过 */
+function eraseBlockAt(x, y){
+  const n = S.eraseN || 1;
+  const off = (n - 1) >> 1;
+  for(let dy = 0; dy < n; dy++){
+    for(let dx = 0; dx < n; dx++){
+      setCell(x - off + dx, y - off + dy, -1);
+    }
+  }
+}
+function eraseStroke(x0, y0, x1, y1){
+  linePoints(x0, y0, x1, y1).forEach(function(p){ eraseBlockAt(p[0], p[1]); });
+}
+
+function bucketFill(sx, sy){
+  if(!inShape(sx, sy)) return;
+  const target = S.grid[sy * S.cols + sx];
+  const val = S.color;
+  if(target === val) return;
+  const seen = new Uint8Array(S.cols * S.rows);
+  const stack = [[sx, sy]];
+  const cells = [];
+  while(stack.length){
+    const cur = stack.pop();
+    const x = cur[0], y = cur[1];
+    if(x < 0 || y < 0 || x >= S.cols || y >= S.rows) continue;
+    const i = y * S.cols + x;
+    if(seen[i]) continue;
+    if(S.grid[i] !== target) continue;
+    if(!inShape(x, y)) continue;             // 圆外不参与填充
+    seen[i] = 1;
+    cells.push([x, y]);
+    stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+  }
+  cells.forEach(c => setCell(c[0], c[1], val));
+}
+
+/* ---------- 6. 历史记录 ---------- */
+const HIST_BUDGET = 120 * 1024 * 1024;   // 大画布回放占用的内存上限
+
+function snapshot(){
+  // 超高分辨率画布每层都很大，只快照当前层，其余层沿用现有数据
+  const partial = thumbMode();
+  const cur = curLayer();
+  return {
+    cols: S.cols, rows: S.rows, active: S.active, partial: partial,
+    layers: S.layers.map(function(L){
+      return {
+        name:L.name, opacity:L.opacity, visible:L.visible,
+        grid: (!partial || L === cur) ? Int16Array.from(L.grid) : null
+      };
+    })
+  };
+}
+
+function stackBytes(st){
+  let n = 0;
+  for(let i = 0; i < st.length; i++){
+    for(let k = 0; k < st[i].layers.length; k++){
+      if(st[i].layers[k].grid) n += st[i].layers[k].grid.byteLength;
+    }
+  }
+  return n;
+}
+
+function pushHistory(){
+  undoStack.push(snapshot());
+  const cap = thumbMode() ? 4 : 60;
+  const budget = thumbMode() ? 900 * 1024 * 1024 : HIST_BUDGET;
+  while(undoStack.length > cap) undoStack.shift();
+  while(undoStack.length > 1 && stackBytes(undoStack) > budget) undoStack.shift();
+  redoStack.length = 0;
+  updateHistoryUI();
+}
+
+function restoreSnapshot(s){
+  const old = S.layers;
+  const n = s.cols * s.rows;
+  S.cols = s.cols;
+  S.rows = s.rows;
+  S.layers = s.layers.map(function(L, i){
+    const prev = old[i] && old[i].grid && old[i].grid.length === n ? old[i].grid : null;
+    return {
+      name: L.name, opacity: L.opacity, visible: L.visible,
+      grid: L.grid ? Int16Array.from(L.grid) : (prev || new Int16Array(n).fill(-1)),
+      cv: null, ictx: null, img: null, dirty: true
+    };
+  });
+  S.active = Math.min(s.active, S.layers.length - 1);
+  S.grid = S.layers[S.active].grid;
+  syncLayerBuffers();
+  rebuildShapeMask();
+  syncSizeInputs();
+  renderLayers();
+  commit();
+}
+
+function undo(){
+  if(!undoStack.length) return;
+  redoStack.push(snapshot());
+  restoreSnapshot(undoStack.pop());
+  updateHistoryUI();
+}
+
+function redo(){
+  if(!redoStack.length) return;
+  undoStack.push(snapshot());
+  restoreSnapshot(redoStack.pop());
+  updateHistoryUI();
+}
+
+function updateHistoryUI(){
+  document.getElementById('btnUndo').disabled = undoStack.length === 0;
+  document.getElementById('btnRedo').disabled = redoStack.length === 0;
+}
+
+/* ---------- 7. 渲染 ---------- */
+function requestRender(){
+  if(rafId) return;
+  rafId = requestAnimationFrame(() => { rafId = null; render(); });
+}
+
+/* 逐格精细绘制一层（圆角方块 / 圆珠） */
+function drawLayerDetail(L, cs){
+  const g = L.grid;
+  for(let y = 0; y < S.rows; y++){
+    for(let x = 0; x < S.cols; x++){
+      const v = g[y * S.cols + x];
+      if(v < 0) continue;
+      const p = palette[v];
+      if(!p) continue;
+      const px = PAD_L + x * cs, py = PAD_T + y * cs;
+      ctx.fillStyle = p.hex;
+      if(S.bead && cs >= 8){
+        const r = cs / 2 - cs * 0.06;
+        ctx.beginPath();
+        ctx.arc(px + cs / 2, py + cs / 2, Math.max(1.2, r * 0.94), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.42)';
+        ctx.beginPath();
+        ctx.arc(px + cs / 2 - r * 0.26, py + cs / 2 - r * 0.26, Math.max(0.7, r * 0.26), 0, Math.PI * 2);
+        ctx.fill();
+      }else{
+        const rad = cs >= 9 ? Math.max(1, cs * 0.17) : 0;
+        if(rad > 0){
+          rrPath(px + 0.5, py + 0.5, cs - 1, cs - 1, rad);
+          ctx.fill();
+        }else{
+          ctx.fillRect(px, py, cs, cs);
+        }
+      }
+    }
+  }
+}
+
+function render(){
+  const cs = BASE_CELL * S.zoom;
+  const cw = S.cols * cs, ch = S.rows * cs;
+  const W = Math.ceil(PAD_L + cw + PAD_R);
+  const H = Math.ceil(PAD_T + ch + PAD_B);
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const maxPx = 4096;                       // 位图上限，超大画布靠缩放看，避免吃爆内存
+  dpr = Math.min(dpr, maxPx / W, maxPx / H);
+  dpr = Math.max(dpr, 0.05);
+
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  // 圆形图纸：圆内是底板白底，圆外保持透明；落笔、统计、导出都只认圆内，
+  // 圆边上的格子按圆裁切，只显示圆内那一部分，圆内不留白缝，坐标标尺仍在四周
+  const circle = S.shape === 'circle';
+  canvas.classList.toggle('round', circle);
+  const ccx = PAD_L + cw / 2, ccy = PAD_T + ch / 2;
+  const cR = (S.diam / 2) * cs;
+
+  // 图纸底
+  if(circle){
+    ctx.beginPath();
+    ctx.arc(ccx, ccy, cR, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+  }else{
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // 网格线（大画布格子太密时不画；圆形只画在圆内）
+  const fast = pixelMode();
+  if(S.showGrid && cs >= 6 && !fast){
+    ctx.save();
+    if(circle){
+      ctx.beginPath();
+      ctx.arc(ccx, ccy, cR, 0, Math.PI * 2);
+      ctx.clip();
+    }
+    ctx.strokeStyle = '#ECE7DF';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for(let x = 0; x <= S.cols; x++){
+      const px = Math.round(PAD_L + x * cs) + 0.5;
+      ctx.moveTo(px, PAD_T); ctx.lineTo(px, PAD_T + ch);
+    }
+    for(let y = 0; y <= S.rows; y++){
+      const py = Math.round(PAD_T + y * cs) + 0.5;
+      ctx.moveTo(PAD_L, py); ctx.lineTo(PAD_L + cw, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 各图层自下而上叠加（圆形按圆裁切：边缘格只显示圆内那一部分，圆外不显示）
+  if(circle){
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(ccx, ccy, cR + 0.5, 0, Math.PI * 2);
+    ctx.clip();
+  }
+  if(fast){
+    ctx.imageSmoothingEnabled = false;
+    for(let k = 0; k < S.layers.length; k++){
+      const L = S.layers[k];
+      if(!L.visible || !L.cv) continue;
+      if(L.dirty && L.ictx){ L.ictx.putImageData(L.img, 0, 0); L.dirty = false; }
+      ctx.globalAlpha = L.opacity;
+      ctx.drawImage(L.cv, 0, 0, L.cv.width, L.cv.height, PAD_L, PAD_T, cw, ch);
+    }
+    ctx.globalAlpha = 1;
+    ctx.imageSmoothingEnabled = true;
+  }else{
+    for(let k = 0; k < S.layers.length; k++){
+      const L = S.layers[k];
+      if(!L.visible) continue;
+      ctx.globalAlpha = L.opacity;
+      drawLayerDetail(L, cs);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // 同色选区高亮
+  if(S.selHits && S.selHits.length){
+    const lim = S.cols * S.rows;
+    if(S.selHits[S.selHits.length - 1] >= lim){
+      S.selHits = null; S.selColor = -1;
+    }else if(cs >= 1.5){
+      const step = S.selHits.length > 80000 ? Math.ceil(S.selHits.length / 80000) : 1;
+      ctx.save();
+      ctx.fillStyle = 'rgba(28,20,12,.30)';
+      ctx.strokeStyle = 'rgba(255,255,255,.85)';
+      ctx.lineWidth = Math.max(1, Math.min(2, cs * 0.09));
+      for(let k = 0; k < S.selHits.length; k += step){
+        const idx = S.selHits[k];
+        const sx = idx % S.cols, sy = (idx / S.cols) | 0;
+        const qx = PAD_L + sx * cs, qy = PAD_T + sy * cs;
+        ctx.fillRect(qx, qy, cs, cs);
+        if(cs >= 7) ctx.strokeRect(qx + 1, qy + 1, cs - 2, cs - 2);
+      }
+      ctx.restore();
+    }
+  }
+
+  // 形状预览
+  if(drag && drag.preview && drag.preview.length){
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = palette[S.color] ? palette[S.color].hex : '#F0603F';
+    drag.preview.forEach(pt => {
+      const px = PAD_L + pt[0] * cs, py = PAD_T + pt[1] * cs;
+      const rad = cs >= 9 ? Math.max(1, cs * 0.17) : 0;
+      if(rad > 0){ rrPath(px + 0.5, py + 0.5, cs - 1, cs - 1, rad); ctx.fill(); }
+      else ctx.fillRect(px, py, cs, cs);
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  // 外框
+  ctx.strokeStyle = circle ? '#E0AFA2' : '#C7BFB2';
+  ctx.lineWidth = 1.5;
+  if(circle){
+    ctx.beginPath();
+    ctx.arc(ccx, ccy, cR + 0.75, 0, Math.PI * 2);
+    ctx.stroke();
+  }else{
+    ctx.strokeRect(PAD_L - 0.75, PAD_T - 0.75, cw + 1.5, ch + 1.5);
+  }
+
+  if(circle) ctx.restore();      // 标尺、提示等不参与圆裁切
+
+  // 坐标标尺
+  if(cs >= 8){
+    const fs = clamp(cs * 0.48, 8, 11);
+    ctx.fillStyle = '#A9A29A';
+    ctx.font = '500 ' + fs.toFixed(1) + 'px "Noto Sans SC", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const step = cs >= 16 ? 1 : cs >= 11 ? 2 : 5;
+    for(let x = 0; x < S.cols; x += step){
+      ctx.fillText(String(x + 1), PAD_L + x * cs + cs / 2, PAD_T / 2 + 1);
+    }
+    for(let y = 0; y < S.rows; y += step){
+      ctx.fillText(String(y + 1), PAD_L / 2, PAD_T + y * cs + cs / 2);
+    }
+  }
+
+  // 测量选区
+  if(S.roi){
+    const rx = PAD_L + S.roi.x * cs, ry = PAD_T + S.roi.y * cs;
+    const rw = S.roi.w * cs, rh = S.roi.h * cs;
+    ctx.save();
+    ctx.strokeStyle = '#2F8B5F';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.strokeRect(rx + 1, ry + 1, rw - 2, rh - 2);
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(47,139,95,.10)';
+    ctx.fillRect(rx, ry, rw, rh);
+    ctx.fillStyle = '#2F8B5F';
+    ctx.font = '600 11px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(S.roi.w + '×' + S.roi.h + ' 格', rx + 3, Math.max(PAD_T + 1, ry - 4));
+    ctx.restore();
+  }
+
+  // 鼠标高亮（橡皮擦按实际擦除范围显示 N×N 方框）
+  if(S.hover){
+    if(S.tool === 'eraser' && (S.eraseN || 1) > 1){
+      const n = S.eraseN || 1, off = (n - 1) >> 1;
+      const bx = PAD_L + (S.hover.x - off) * cs, by = PAD_T + (S.hover.y - off) * cs;
+      ctx.save();
+      ctx.fillStyle = 'rgba(240,96,63,.10)';
+      ctx.fillRect(bx, by, n * cs, n * cs);
+      ctx.strokeStyle = '#F0603F';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeRect(bx + 1, by + 1, n * cs - 2, n * cs - 2);
+      ctx.restore();
+      const lab = n + '×' + n + ' · ' + (n * n) + ' 格';
+      ctx.font = '600 10px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+      const lw = ctx.measureText(lab).width + 12;
+      const lx = Math.min(bx + 2, PAD_L + S.cols * cs - lw - 2);
+      let ly = by - 18;
+      if(ly < PAD_T + 2) ly = by + 3;          // 贴顶时把标签放进框里
+      ctx.fillStyle = 'rgba(255,255,255,.94)';
+      ctx.fillRect(lx, ly, lw, 15);
+      ctx.strokeStyle = 'rgba(240,96,63,.5)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(lx + 0.5, ly + 0.5, lw - 1, 14);
+      ctx.fillStyle = '#D94F30';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(lab, lx + 6, ly + 8);
+    }else{
+      const px = PAD_L + S.hover.x * cs, py = PAD_T + S.hover.y * cs;
+      ctx.strokeStyle = '#F0603F';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(px + 1, py + 1, cs - 2, cs - 2);
+    }
+  }
+
+  // 缩得太小时提示可以放大
+  const zh = document.getElementById('zoomHint');
+  if(zh){
+    const need = cs < 3;
+    if(need !== !zh.hidden){
+      zh.hidden = !need;
+    }
+    if(need){
+      const txt = '每格约 ' + cs.toFixed(1) + ' 像素 · ' + (TOUCH ? '双指捏合放大后可精细绘制' : 'Ctrl + 滚轮放大后可精细绘制');
+      if(zh.textContent !== txt) zh.textContent = txt;
+    }
+  }
+}
+
+/* ---------- 8. 调色板 / 统计渲染 ---------- */
+function renderPalette(){
+  const box = document.getElementById('paletteBox');
+  box.innerHTML = '';
+  const gray = (S.mode === 'gray');
+  if(gray){
+    const t = document.createElement('div');
+    t.className = 'group-title';
+    t.textContent = '灰度 ' + S.palMode + ' 级 · 黑 G01 → 白 G' + pad2(+S.palMode);
+    box.appendChild(t);
+    const wrapEl = document.createElement('div');
+    wrapEl.className = 'swatches dense';
+    palette.forEach(function(p, i){
+      const b = document.createElement('button');
+      b.className = 'swatch' + (i === S.color ? ' active' : '');
+      b.style.background = p.hex;
+      b.dataset.idx = String(i);
+      b.title = p.code + ' ' + p.name + ' ' + p.hex;
+      wrapEl.appendChild(b);
+    });
+    box.appendChild(wrapEl);
+  } else {
+    const lim = palLim();
+    groups.forEach(function(g){
+      const items = g.items.filter(function(i){ return palette[i] && (palette[i].lv || 0) <= lim; });
+      if(!items.length) return;
+      const t = document.createElement('div');
+      t.className = 'group-title';
+      t.textContent = g.name;
+      box.appendChild(t);
+      const wrapEl = document.createElement('div');
+      wrapEl.className = 'swatches' + (g.dense ? ' dense' : '');
+      items.forEach(function(i){
+        const p = palette[i];
+        if(!p) return;
+        const b = document.createElement('button');
+        b.className = 'swatch' + (i === S.color ? ' active' : '');
+        b.style.background = p.hex;
+        b.dataset.idx = String(i);
+        b.title = p.code + ' ' + p.name + ' ' + p.hex;
+        wrapEl.appendChild(b);
+      });
+      box.appendChild(wrapEl);
+    });
+  }
+  const cur = palette[S.color];
+  document.getElementById('curSwatch').style.background = cur ? cur.hex : '#fff';
+  document.getElementById('curName').textContent = cur ? cur.code : '—';
+  document.getElementById('palMode').hidden = gray;
+  document.getElementById('palModeGray').hidden = !gray;
+  document.querySelectorAll('#palMode button').forEach(function(b){
+    b.classList.toggle('on', b.dataset.mode === S.palMode);
+  });
+  document.querySelectorAll('#palModeGray button').forEach(function(b){
+    b.classList.toggle('on', b.dataset.mode === S.palMode);
+  });
+  document.querySelectorAll('#palKind button').forEach(function(b){
+    b.classList.toggle('on', b.dataset.kind === S.mode);
+  });
+}
+
+/* 合成所有可见图层：上层覆盖下层，得到最终摆豆结果 */
+function mergedGrid(){
+  const n = S.cols * S.rows;
+  const out = new Int16Array(n).fill(-1);
+  for(let k = 0; k < S.layers.length; k++){
+    const L = S.layers[k];
+    if(!L.visible) continue;
+    const g = L.grid;
+    for(let i = 0; i < n; i++){
+      const v = g[i];
+      if(v >= 0) out[i] = v;
+    }
+  }
+  return out;
+}
+
+/* 合成统计：不生成整幅数组，用占用位图逐层自上而下取首色，
+   亿格级画布也只占十几 MB，圆形时同时算出圆内颗数 */
+function countMerged(){
+  const n = S.cols * S.rows;
+  const visited = new Uint8Array((n >> 3) + 2);
+  const counts = new Map();
+  let total = 0, inC = 0;
+  const circle = S.shape === 'circle';
+  const R = S.diam / 2 + 0.7075;      // 与落笔口径一致：与圆有交集的边缘格算圆内
+  const R2 = R * R, ccx = S.cols / 2, ccy = S.rows / 2;
+  for(let k = S.layers.length - 1; k >= 0; k--){
+    const L = S.layers[k];
+    if(!L.visible) continue;
+    const g = L.grid;
+    for(let i = 0; i < n; i++){
+      const b = i >> 3, m = 1 << (i & 7);
+      if(visited[b] & m) continue;
+      const v = g[i];
+      if(v < 0) continue;
+      if(circle){
+        const x = i % S.cols, y = (i - x) / S.cols;
+        const dx = x + 0.5 - ccx, dy = y + 0.5 - ccy;
+        if(dx * dx + dy * dy > R2) continue;      // 圆外豆子不计入：不统计、不备豆、不进 CSV
+      }
+      visited[b] |= m;
+      counts.set(v, (counts.get(v) || 0) + 1);
+      total++;
+      if(circle){
+        const x = i % S.cols, y = (i - x) / S.cols;
+        const dx = x + 0.5 - ccx, dy = y + 0.5 - ccy;
+        if(dx * dx + dy * dy <= R2) inC++;
+      }
+    }
+  }
+  return { counts: counts, total: total, inC: circle ? inC : total };
+}
+
+let statMin = 0;
+
+function renderStats(){
+  if(typeof refreshThrRow === 'function') refreshThrRow();
+  const res = countMerged();
+  const counts = res.counts;
+  const total = res.total;
+  const arr = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+  const max = arr.length ? arr[0][1] : 1;
+  const passed = arr.filter(function(e){ return e[1] >= statMin; });
+
+  const circle = S.shape === 'circle';
+  document.getElementById('totalInfo').textContent = total.toLocaleString() + ' 颗';
+  const boards = Math.ceil(S.cols / 29) * Math.ceil(S.rows / 29);
+  const shown = S.layers.filter(function(L){ return L.visible; }).length;
+  document.getElementById('statMeta').textContent =
+    (circle ? '圆形图纸 ⌀' + S.diam + ' 格' : '画布 ' + S.cols + ' × ' + S.rows) + ' · ' +
+    S.layers.length + ' 层（可见 ' + shown + '）· ' + palLabel() + ' · ' +
+    arr.length + ' 种色' + (statMin > 0 ? '（≥' + statMin + ' 颗：' + passed.length + ' 种）' : '') + ' · ' +
+    (circle
+      ? '圆内 ' + res.inC.toLocaleString() + ' 颗（按整块圆形底板备豆）'
+      : '约需 ' + boards + ' 块 29×29 底板') +
+    (S.mmPerBead > 0 ? ' · 用豆面积 ' + fmtArea(total * S.mmPerBead * S.mmPerBead) : '');
+
+  const atr = document.getElementById('autoThrRow');
+  if(atr) atr.hidden = (S.mode !== 'gray');
+  if(typeof drawHist === 'function') drawHist();
+
+  const list = document.getElementById('statList');
+  if(!arr.length){
+    list.innerHTML = '<p class="empty">还没有拼豆，画点什么吧 ✨</p>';
+    if(typeof drawHist === 'function') drawHist();
+    return;
+  }
+  if(!passed.length){
+    list.innerHTML = '<p class="empty">没有达到 ' + statMin + ' 颗的颜色，把筛选值调小试试。</p>';
+    return;
+  }
+  list.innerHTML = passed.map(function(entry){
+    const p = palette[entry[0]] || { code:'?', name:'未知色', hex:'#CCCCCC' };
+    const n = entry[1];
+    return '<div class="stat-row tap" data-idx="' + entry[0] + '" title="点击选中全部同色块">' +
+      '<i class="dot" style="background:' + p.hex + '"></i>' +
+      '<span class="code">' + p.code + '</span>' +
+      '<span class="sname">' + p.name + '</span>' +
+      '<span class="bar"><i style="width:' + Math.max(6, (n / max) * 100) + '%;background:' + p.hex + '"></i></span>' +
+      '<b>' + n + '</b></div>';
+  }).join('');
+}
+
+document.getElementById('statList').addEventListener('click', function(ev){
+  const row = ev.target.closest('.stat-row');
+  if(!row || row.dataset.idx === undefined) return;
+  selectByValue(parseInt(row.dataset.idx, 10));
+});
+
+document.getElementById('statMin').addEventListener('input', function(){
+  const v = parseInt(this.value, 10);
+  statMin = (isNaN(v) || v < 0) ? 0 : v;
+  renderStats();
+});
+
+document.getElementById('btnStatCsv').addEventListener('click', function(){
+  exportStatsCsv();
+});
+
+document.getElementById('btnStatMerge').addEventListener('click', function(){
+  mergeRare();
+});
+
+document.getElementById('btnThrSel').addEventListener('click', thrSelect);
+document.getElementById('btnThrDel').addEventListener('click', thrDeleteOutside);
+document.getElementById('thrLo').addEventListener('change', function(){ refreshThrRow(); if(typeof drawHist === 'function') drawHist(); });
+document.getElementById('thrHi').addEventListener('change', function(){ refreshThrRow(); if(typeof drawHist === 'function') drawHist(); });
+
+/* 标尺校准 */
+document.getElementById('inpMm').addEventListener('input', function(){
+  let v = parseFloat(this.value);
+  if(isNaN(v) || v < 0) v = 0;
+  if(v > 100) v = 100;
+  S.mmPerBead = v;
+  renderStats();
+});
+document.getElementById('chkScale').addEventListener('change', function(){
+  toast(this.checked ? '导出图纸会画上比例尺' : '导出图纸不再画比例尺');
+});
+
+/* 直方图：点一下设下限，Shift + 点设上限 */
+document.getElementById('hist').addEventListener('pointerdown', function(ev){
+  if(S.mode !== 'gray'){ toast('直方图设阈值只在灰度模式可用，先切到灰度'); return; }
+  const r = this.getBoundingClientRect();
+  const N = palette.length, padX = 7;
+  const bw = (r.width - padX * 2) / N;
+  let bin = Math.floor((ev.clientX - r.left - padX) / bw) + 1;
+  bin = clamp(bin, 1, N);
+  const rg = thrRange();
+  if(ev.shiftKey){
+    document.getElementById('thrLo').value = Math.min(rg.lo, bin);
+    document.getElementById('thrHi').value = Math.max(bin, Math.min(rg.lo, bin));
+  }else{
+    document.getElementById('thrLo').value = bin;
+    document.getElementById('thrHi').value = Math.max(bin, rg.hi);
+  }
+  renderStats();
+  const rg2 = thrRange();
+  toast('阈值 ' + rg2.lo + '–' + rg2.hi + ' 级（Shift + 点可设另一端）');
+});
+
+/* 自动阈值 */
+document.getElementById('btnThrAuto').addEventListener('click', function(){
+  if(S.mode !== 'gray'){ toast('自动阈值只用于灰度模式'); return; }
+  const kind = document.getElementById('thrAlgo').value;
+  const r = autoThreshold(kind);
+  if(!r){ toast('画布还是空的，先画点豆子'); return; }
+  const N = r.N, t0 = r.t;
+  const inv = document.getElementById('thrInv').checked;
+  const lo = inv ? 1 : Math.min(t0 + 2, N);
+  const hi = inv ? Math.min(t0 + 1, N) : N;
+  document.getElementById('thrLo').value = lo;
+  document.getElementById('thrHi').value = hi;
+  renderStats();
+  thrSelect();
+  const name = document.getElementById('thrAlgo').selectedOptions[0].textContent;
+  toast(name + ' 阈值 = ' + (t0 + 1) + ' / ' + N + ' 级 · 已选中' + (inv ? '暗部' : '亮部') + '（' + lo + '–' + hi + ' 级）');
+});
+
+function refreshThrRow(){
+  const row = document.getElementById('thrRow');
+  if(!row) return;
+  row.hidden = (S.mode !== 'gray');
+  const max = +(S.palMode || 16);
+  ['thrLo', 'thrHi'].forEach(function(id){
+    const el = document.getElementById(id);
+    if(el){ el.max = max; if(+el.value > max) el.value = max; }
+  });
+}
+
+function csvStamp(){
+  const d = new Date();
+  return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '_' + pad2(d.getHours()) + pad2(d.getMinutes());
+}
+
+function exportStatsCsv(){
+  const res = countMerged();
+  const total = res.total || 1;
+  const mm = S.mmPerBead || 0;
+  const arr = Array.from(res.counts.entries()).sort(function(a, b){ return b[1] - a[1]; });
+  if(!arr.length){ toast('画布还是空的，先画或导入一张图'); return; }
+  const lines = ['色号,名称,HEX,R,G,B,颗数,占比(%),单颗面积_mm2,该色面积_mm2'];
+  arr.forEach(function(e){
+    const p = palette[e[0]] || { code:'?', name:'未知', hex:'#CCCCCC' };
+    const c = hexToRgb(p.hex);
+    lines.push([p.code, p.name, p.hex, c[0], c[1], c[2], e[1], (e[1] / total * 100).toFixed(2),
+      mm > 0 ? (mm * mm).toFixed(2) : '',
+      mm > 0 ? (e[1] * mm * mm).toFixed(2) : ''].join(','));
+  });
+  lines.push(['合计', '', '', '', '', '', res.total, '100.00', mm > 0 ? (mm * mm).toFixed(2) : '',
+    mm > 0 ? (res.total * mm * mm).toFixed(2) : ''].join(','));
+  lines.push(['图纸', S.shape === 'circle' ? '圆形 ⌀' + S.diam + ' 格' : '方形 ' + S.cols + '×' + S.rows, palLabel(), '', '', '', '', '', '', ''].join(','));
+  lines.push(['标尺', '1 颗 = ' + (mm > 0 ? mm + ' mm' : '未设置'), '', '', '', '', '', '', '', ''].join(','));
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' });
+  downloadBlob(blob, '快乐拼豆_颜色统计_' + csvStamp() + '.csv');
+  toast('已导出颜色统计 CSV（' + arr.length + ' 种颜色）');
+}
+
+/* 灰度阈值分析：按灰度级区间选中 / 清理，方便像 ImageJ 那样做阈值分割 */
+/* ---------- 直方图与自动阈值（对标 ImageJ Auto Threshold） ---------- */
+function histOf(){
+  const res = countMerged();
+  const N = palette.length || 1;
+  const h = new Int32Array(N);
+  res.counts.forEach(function(n, idx){ if(idx >= 0 && idx < N) h[idx] += n; });
+  return { h: h, N: N, total: res.total };
+}
+
+function fmtArea(mm2){
+  if(!(mm2 > 0)) return '—';
+  if(mm2 < 100) return mm2.toFixed(1) + ' mm²';
+  return (mm2 / 100).toFixed(2) + ' cm²';
+}
+
+function drawHist(){
+  const cv = document.getElementById('hist');
+  if(!cv) return;
+  const gray = (S.mode === 'gray');
+  const { h, N, total } = histOf();
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth || 280, H = 92;
+  if(cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+  }
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+
+  const padX = 7, padT = 12, padB = 17;
+
+  /* 灰度：按级数铺满；彩色：只画有豆的颜色，按颗数从多到少 */
+  const idxs = [], bars = [];
+  if(gray){
+    for(let i = 0; i < N; i++){ idxs.push(i); bars.push(h[i]); }
+  }else{
+    const has = [];
+    for(let i = 0; i < N; i++) if(h[i] > 0) has.push(i);
+    has.sort(function(a, b){ return h[b] - h[a]; });
+    has.slice(0, 90).forEach(function(i){ idxs.push(i); bars.push(h[i]); });
+    if(!bars.length){ idxs.push(-1); bars.push(0); }
+  }
+  const nb = bars.length || 1;
+  const bw = (W - padX * 2) / nb;
+  let maxN = 1;
+  bars.forEach(function(v){ if(v > maxN) maxN = v; });
+
+  if(gray){
+    const rg = thrRange();
+    g.fillStyle = 'rgba(240,96,63,.10)';
+    g.fillRect(padX + (rg.lo - 1) * bw, padT, (rg.hi - rg.lo + 1) * bw, H - padT - padB);
+  }
+
+  for(let i = 0; i < nb; i++){
+    const n = bars[i];
+    if(!n) continue;
+    const hh = (n / maxN) * (H - padT - padB - 2);
+    const x = padX + i * bw;
+    const ix = idxs[i];
+    g.fillStyle = (ix >= 0 && palette[ix] && palette[ix].hex) || '#C6BFB4';
+    g.fillRect(x + Math.max(0.4, bw * 0.10), H - padB - hh, Math.max(1, bw * 0.80), hh);
+  }
+
+  g.font = '600 9.5px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+  g.textBaseline = 'top';
+  if(gray){
+    const rg = thrRange();
+    g.strokeStyle = '#F0603F';
+    g.lineWidth = 1.6;
+    g.setLineDash([4, 3]);
+    [rg.lo, rg.hi + 1].forEach(function(v){
+      const x = padX + (v - 1) * bw;
+      g.beginPath();
+      g.moveTo(x, padT - 5);
+      g.lineTo(x, H - padB);
+      g.stroke();
+    });
+    g.setLineDash([]);
+    g.fillStyle = '#B4685A';
+    g.textAlign = 'left';
+    g.fillText('阈值 ' + rg.lo + '–' + rg.hi + ' 级', padX + 1, 1);
+  }else{
+    g.fillStyle = '#AAA196';
+    g.textAlign = 'left';
+    g.fillText((total ? (idxs.length - (idxs[0] < 0 ? 1 : 0)) : 0) + ' 种有豆色 · 共 ' + total.toLocaleString() + ' 颗', padX + 1, 1);
+  }
+
+  g.fillStyle = '#AEA69B';
+  g.font = '500 9px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+  g.textBaseline = 'bottom';
+  g.textAlign = 'left';
+  g.fillText(gray ? ('暗 G01 → 亮 G' + pad2(N)) : '按颗数从多到少', padX, H - 1);
+  g.textAlign = 'right';
+  g.fillText('最多 ' + maxN + ' 颗', W - padX, H - 1);
+}
+
+/* ImageJ 同名自动阈值算法：输入各级颗数直方图，返回分界 bin（<= t 为暗部） */
+const THR_ALGOS = {
+  mean: function(h, N, total){
+    let s = 0;
+    for(let i = 0; i < N; i++) s += i * h[i];
+    return clamp(Math.round(s / total) - 1, 0, N - 2);
+  },
+  otsu: function(h, N, total){
+    let sum = 0;
+    for(let i = 0; i < N; i++) sum += i * h[i];
+    let wB = 0, sumB = 0, best = -1, bestT = 0;
+    for(let t = 0; t < N - 1; t++){
+      wB += h[t];
+      if(!wB) continue;
+      const wF = total - wB;
+      if(!wF) break;
+      sumB += t * h[t];
+      const mB = sumB / wB, mF = (sum - sumB) / wF;
+      const between = wB * wF * (mB - mF) * (mB - mF);
+      if(between > best){ best = between; bestT = t; }
+    }
+    return bestT;
+  },
+  isodata: function(h, N, total){
+    let s = 0;
+    for(let i = 0; i < N; i++) s += i * h[i];
+    let t = Math.round(s / total);
+    for(let iter = 0; iter < 60; iter++){
+      let w0 = 0, s0 = 0, w1 = 0, s1 = 0;
+      for(let i = 0; i < N; i++){
+        if(i <= t){ w0 += h[i]; s0 += i * h[i]; }
+        else { w1 += h[i]; s1 += i * h[i]; }
+      }
+      if(!w0 || !w1) break;
+      const nt = Math.round(((s0 / w0) + (s1 / w1)) / 2);
+      if(nt === t) break;
+      t = nt;
+    }
+    return clamp(t, 0, N - 2);
+  },
+  triangle: function(h, N){
+    let peak = 0;
+    for(let i = 1; i < N; i++) if(h[i] > h[peak]) peak = i;
+    let end = N - 1;
+    while(end > peak && !h[end]) end--;
+    if(end <= peak) return clamp(peak, 0, N - 2);
+    const a = h[peak], b = end - peak;
+    let best = -1, bestT = peak;
+    for(let i = peak; i <= end; i++){
+      const d = Math.abs(b * (a - h[i]) - a * (i - peak));
+      if(d > best){ best = d; bestT = i; }
+    }
+    return clamp(bestT, 0, N - 2);
+  },
+  li: function(h, N, total){
+    const p = [];
+    for(let i = 0; i < N; i++) p.push(h[i] / total);
+    let best = Infinity, bestT = 0;
+    for(let t = 0; t < N - 1; t++){
+      let w0 = 0, s0 = 0, w1 = 0, s1 = 0;
+      for(let i = 0; i < N; i++){
+        const lv = i + 1;
+        if(i <= t){ w0 += p[i]; s0 += p[i] * lv; }
+        else { w1 += p[i]; s1 += p[i] * lv; }
+      }
+      if(w0 <= 0 || w1 <= 0) continue;
+      const mu0 = s0 / w0, mu1 = s1 / w1;
+      let eta = 0;
+      for(let i = 0; i < N; i++){
+        if(p[i] <= 0) continue;
+        const lv = i + 1;
+        const mu = (i <= t) ? mu0 : mu1;
+        eta += p[i] * lv * Math.log(lv / mu);
+      }
+      if(eta < best){ best = eta; bestT = t; }
+    }
+    return bestT;
+  },
+  maxentropy: function(h, N, total){
+    const p = [];
+    for(let i = 0; i < N; i++) p.push(h[i] / total);
+    let best = -1, bestT = 0;
+    for(let t = 0; t < N - 1; t++){
+      let P0 = 0, P1 = 0;
+      for(let i = 0; i < N; i++){ if(i <= t) P0 += p[i]; else P1 += p[i]; }
+      if(P0 <= 0 || P1 <= 0) continue;
+      let H0 = 0, H1 = 0;
+      for(let i = 0; i < N; i++){
+        if(p[i] <= 0) continue;
+        if(i <= t){ const q = p[i] / P0; H0 -= q * Math.log(q); }
+        else { const q = p[i] / P1; H1 -= q * Math.log(q); }
+      }
+      if(H0 + H1 > best){ best = H0 + H1; bestT = t; }
+    }
+    return bestT;
+  },
+  minerror: function(h, N, total){
+    let best = Infinity, bestT = 0;
+    for(let t = 0; t < N - 1; t++){
+      let w0 = 0, w1 = 0, s0 = 0, s1 = 0;
+      for(let i = 0; i < N; i++){
+        if(i <= t){ w0 += h[i]; s0 += i * h[i]; }
+        else { w1 += h[i]; s1 += i * h[i]; }
+      }
+      if(!w0 || !w1) continue;
+      const P0 = w0 / total, P1 = w1 / total;
+      const mu0 = s0 / w0, mu1 = s1 / w1;
+      let v0 = 0, v1 = 0;
+      for(let i = 0; i < N; i++){
+        if(i <= t) v0 += h[i] * (i - mu0) * (i - mu0);
+        else v1 += h[i] * (i - mu1) * (i - mu1);
+      }
+      const sd0 = Math.sqrt(v0 / w0), sd1 = Math.sqrt(v1 / w1);
+      if(sd0 <= 0 || sd1 <= 0) continue;
+      const J = 1 + 2 * (P0 * Math.log(sd0) + P1 * Math.log(sd1)) - 2 * (P0 * Math.log(P0) + P1 * Math.log(P1));
+      if(J < best){ best = J; bestT = t; }
+    }
+    return bestT;
+  }
+};
+/* Default = ImageJ 的 default：先做 3 点平滑再走 IsoData */
+THR_ALGOS.default = function(h, N, total){
+  const s = new Int32Array(N);
+  for(let i = 0; i < N; i++){
+    const a = h[Math.max(0, i - 1)], b = h[i], c = h[Math.min(N - 1, i + 1)];
+    s[i] = Math.round((a + b * 2 + c) / 4);
+  }
+  return THR_ALGOS.isodata(s, N, total);
+};
+
+function autoThreshold(kind){
+  const { h, N, total } = histOf();
+  if(!total) return null;
+  const fn = THR_ALGOS[kind] || THR_ALGOS.default;
+  const t = fn(h, N, total);
+  return { t: t, N: N };
+}
+
+function thrRange(){
+  const max = +(S.palMode || 16);
+  let lo = parseInt(document.getElementById('thrLo').value, 10);
+  let hi = parseInt(document.getElementById('thrHi').value, 10);
+  if(isNaN(lo)) lo = 1;
+  if(isNaN(hi)) hi = max;
+  lo = Math.min(Math.max(lo, 1), max);
+  hi = Math.min(Math.max(hi, lo), max);
+  return { lo: lo, hi: hi, max: max };
+}
+
+function thrLevelOf(idx){ return (S.mode === 'gray') ? (idx + 1) : 0; }
+
+function thrHitList(lo, hi){
+  const L = curLayer();
+  const g = L.grid;
+  const hits = [];
+  for(let i = 0; i < g.length; i++){
+    const v = g[i];
+    if(v < 0) continue;
+    const lv = thrLevelOf(v);
+    if(lv >= lo && lv <= hi) hits.push(i);
+  }
+  return hits;
+}
+
+function thrSelect(){
+  const r = thrRange();
+  const hits = thrHitList(r.lo, r.hi);
+  if(!hits.length){ toast('阈值 ' + r.lo + '–' + r.hi + ' 级里没有落豆'); return; }
+  S.selHits = hits;
+  S.selColor = (S.mode === 'gray') ? (Math.round((r.lo + r.hi) / 2) - 1) : S.color;
+  updateSelBar();
+  render();
+  toast('阈值 ' + r.lo + '–' + r.hi + ' 级：选中 ' + hits.length.toLocaleString() + ' 颗');
+}
+
+function thrDeleteOutside(){
+  const L = curLayer();
+  const g = L.grid;
+  const r = thrRange();
+  const del = [];
+  for(let i = 0; i < g.length; i++){
+    const v = g[i];
+    if(v < 0) continue;
+    const lv = thrLevelOf(v);
+    if(lv < r.lo || lv > r.hi) del.push(i);
+  }
+  if(!del.length){ toast('区间外没有可删除的色块'); return; }
+  pushHistory();
+  del.forEach(function(i){ g[i] = -1; });
+  L.dirty = true;
+  if(L.img) fillLayerPixels(L);
+  S.selHits = null; S.selColor = -1;
+  updateSelBar();
+  commit();
+  render();
+  toast('已删除阈值区间外的 ' + del.length.toLocaleString() + ' 颗');
+}
+
+function mergeRare(){
+  const min = statMin > 0 ? statMin : (parseInt(document.getElementById('statMin').value, 10) || 0);
+  if(min <= 0){ toast('先在“筛选 ≥ N 颗”里填一个大于 0 的数'); return; }
+  const res = countMerged();
+  const keep = [], drop = [];
+  res.counts.forEach(function(n, v){ (n >= min ? keep : drop).push(v); });
+  if(!drop.length){ toast('没有低于 ' + min + ' 颗的杂色'); return; }
+  if(!keep.length){ toast('所有颜色都低于 ' + min + ' 颗，请把筛选值调小'); return; }
+  const map = new Map();
+  drop.forEach(function(v){
+    const c = paletteRgb(v);
+    let best = keep[0], bd = Infinity;
+    keep.forEach(function(k){
+      const q = paletteRgb(k);
+      const d = (c[0] - q[0]) * (c[0] - q[0]) + (c[1] - q[1]) * (c[1] - q[1]) + (c[2] - q[2]) * (c[2] - q[2]);
+      if(d < bd){ bd = d; best = k; }
+    });
+    map.set(v, best);
+  });
+  pushHistory();
+  const n = S.cols * S.rows;
+  let moved = 0;
+  for(let k = 0; k < S.layers.length; k++){
+    const g = S.layers[k].grid;
+    for(let i = 0; i < n; i++){
+      const v = g[i];
+      if(v >= 0 && map.has(v)){ g[i] = map.get(v); moved++; }
+    }
+  }
+  S.layers.forEach(function(L){ fillLayerPixels(L); });
+  commit();
+  toast('已把 ' + drop.length + ' 种杂色（' + moved + ' 格）合并到最接近的主色，可撤销');
+}
+
+/* ---------- 图层列表 ---------- */
+function renderLayers(){
+  const box = document.getElementById('layerList');
+  if(!box) return;
+  box.innerHTML = '';
+  for(let i = S.layers.length - 1; i >= 0; i--){   // 上层排在列表上方
+    const L = S.layers[i];
+    const pct = Math.round(L.opacity * 100);
+    const row = document.createElement('div');
+    row.className = 'layer-row' + (i === S.active ? ' active' : '');
+    row.dataset.idx = String(i);
+    row.innerHTML =
+      '<button class="eye' + (L.visible ? ' on' : '') + '" data-act="eye" title="显示 / 隐藏">' +
+        (L.visible ? '◉' : '○') + '</button>' +
+      '<span class="lname">' + L.name + '</span>' +
+      '<input type="range" min="10" max="100" step="5" value="' + pct + '" title="不透明度">' +
+      '<span class="pct">' + pct + '%</span>';
+    box.appendChild(row);
+  }
+  const del = document.getElementById('btnDelLayer');
+  const add = document.getElementById('btnAddLayer');
+  if(del) del.disabled = S.layers.length <= 1;
+  if(add) add.disabled = S.layers.length >= MAX_LAYERS;
+}
+
+/* ---------- 9. 收尾 & 持久化 ---------- */
+function commit(){
+  render();
+  requestStats();
+  updateHistoryUI();
+  scheduleSave();
+}
+
+let statsTimer = null;
+function requestStats(){
+  clearTimeout(statsTimer);
+  statsTimer = setTimeout(renderStats, 160);
+}
+
+function scheduleSave(){
+  // 本版不再自动续档：重新打开程序一律回到空白画布。
+  // 需要长期保存请用顶栏的工程保存（JSON 文件）/ 读取。
+}
+
+/* 网格游程压缩：超大画布全空时字符串极短，localStorage 才存得下 */
+function rleEncode(arr){
+  if(!arr.length) return '';
+  let out = '', run = 1, cur = arr[0];
+  for(let i = 1; i < arr.length; i++){
+    const v = arr[i];
+    if(v === cur) run++;
+    else { out += run + ':' + cur + ','; cur = v; run = 1; }
+  }
+  return out + run + ':' + cur;
+}
+
+function rleDecode(str, len){
+  const out = new Int16Array(len).fill(-1);
+  if(!str) return out;
+  let p = 0, i = 0;
+  while(p < len && i < str.length){
+    const c = str.indexOf(':', i);
+    if(c < 0) break;
+    const run = parseInt(str.slice(i, c), 10);
+    let e = str.indexOf(',', c + 1);
+    if(e < 0) e = str.length;
+    const v = parseInt(str.slice(c + 1, e), 10);
+    if(!(run > 0)) break;
+    const val = isNaN(v) ? -1 : v;
+    const end = Math.min(len, p + run);
+    while(p < end) out[p++] = val;
+    i = e + 1;
+  }
+  return out;
+}
+
+function projectObject(){
+  return JSON.stringify({
+    v: 5, cols: S.cols, rows: S.rows, pal: S.palMode, mode: S.mode, palette: palette,
+    shape: S.shape, diam: S.diam,
+    active: S.active,
+    layers: S.layers.map(function(L){
+      return { name: L.name, opacity: L.opacity, visible: L.visible, data: rleEncode(L.grid) };
+    })
+  });
+}
+
+function saveLocal(){
+  try{
+    localStorage.setItem(LS_KEY, projectObject());
+  }catch(e){ /* 容量超限时静默 */ }
+}
+
+function applyProject(obj){
+  if(!obj) throw new Error('bad');
+  if(!Array.isArray(obj.layers) && !Array.isArray(obj.data)) throw new Error('bad');
+  const cols = parseInt(obj.cols, 10), rows = parseInt(obj.rows, 10);
+  if(!(cols >= 8 && rows >= 8 && cols <= MAX_COLS && rows <= MAX_ROWS)) throw new Error('bad size');
+
+  const srcPal = Array.isArray(obj.palette) && obj.palette.length ? obj.palette : [];
+  initPalette();
+  const grayProj = (obj.mode === 'gray');
+  if(grayProj){
+    S.mode = 'gray';
+    S.palMode = ['8', '16', '32'].indexOf(String(obj.pal)) >= 0 ? String(obj.pal) : '16';
+    grayPal = grayList(+S.palMode);
+    palette = grayPal;
+    rgbCache.clear();
+  } else {
+    S.mode = 'color';
+  }
+
+  // 旧存档的索引 → 新色卡索引（基础色同序同号，其余按色值归类或并入自定义）
+  const map = new Map();
+  if(!grayProj){
+    srcPal.forEach(function(c, i){
+      const code = String(c.code || '');
+      const hex = String(c.hex || '').toUpperCase();
+      let hit = palette.findIndex(p => p.code === code);
+      if(hit < 0) hit = palette.findIndex(p => p.hex.toUpperCase() === hex);
+      map.set(i, hit >= 0 ? hit : addCustomColor(hex || '#CCCCCC'));
+    });
+  }
+
+  const n = cols * rows;
+  let raw = [];
+  if(Array.isArray(obj.layers) && obj.layers.length){
+    raw = obj.layers.slice(0, MAX_LAYERS).map(function(L){
+      return {
+        name: String(L.name || '图层'),
+        opacity: clamp(parseFloat(L.opacity) || 1, 0.1, 1),
+        visible: L.visible !== false,
+        grid: rleDecode(String(L.data || ''), n)
+      };
+    });
+  }
+  if(!raw.length){
+    const g = new Int16Array(n).fill(-1);
+    const src = Array.isArray(obj.data) ? obj.data : [];
+    for(let i = 0; i < Math.min(src.length, n); i++){
+      const v = src[i];
+      if(typeof v === 'number' && v >= 0) g[i] = v;
+    }
+    raw = [{ name:'图层 1', opacity:1, visible:true, grid:g }];
+  }
+
+  // 颜色索引重映射
+  raw.forEach(function(L){
+    const g = L.grid;
+    for(let i = 0; i < g.length; i++){
+      const v = g[i];
+      if(v >= 0) g[i] = map.has(v) ? map.get(v) : (v < palette.length ? v : -1);
+    }
+  });
+
+  S.cols = cols;
+  S.rows = rows;
+  // 形状：旧存档没有 shape 字段，一律当方形；直径缺省取画布短边，方便一键切圆形
+  S.shape = (obj.shape === 'circle') ? 'circle' : 'rect';
+  S.diam = clamp(
+    parseInt(obj.diam, 10) || Math.min(cols, rows),
+    8,
+    Math.min(MAX_COLS, MAX_ROWS)
+  );
+  S.layers = raw.map(function(L){
+    return { name: L.name, opacity: L.opacity, visible: L.visible, grid: L.grid, cv: null, ictx: null, img: null, dirty: true };
+  });
+  S.active = clamp(parseInt(obj.active, 10) || 0, 0, S.layers.length - 1);
+  S.grid = S.layers[S.active].grid;
+  syncLayerBuffers();
+  rebuildShapeMask();
+
+  if(grayProj){
+    const lim = +S.palMode - 1;
+    S.layers.forEach(function(L){
+      const g = L.grid;
+      for(let i = 0; i < g.length; i++){ if(g[i] > lim) g[i] = lim; }
+    });
+    S.color = clamp(S.color, 0, lim);
+  } else {
+    let topLv = 0;
+    for(let k = 0; k < S.layers.length; k++){
+      const g = S.layers[k].grid;
+      for(let i = 0; i < g.length; i++){
+        const lv = (palette[g[i]] && palette[g[i]].lv) || 0;
+        if(lv > topLv) topLv = lv;
+        if(topLv === 2) break;
+      }
+      if(topLv === 2) break;
+    }
+    if(['32', '128', '256'].indexOf(String(obj.pal)) >= 0 && !topLv){
+      S.palMode = String(obj.pal);
+    } else {
+      S.palMode = topLv === 2 ? '256' : topLv === 1 ? '128' : '32';
+    }
+    S.color = clamp(S.color, 0, palette.length - 1);
+  }
+
+  undoStack = [];
+  redoStack = [];
+  syncSizeInputs();
+  renderPalette();
+  renderLayers();
+  commit();
+}
+
+/* ---------- 10. 绘制交互 ---------- */
+function cellAt(ev){
+  const r = canvas.getBoundingClientRect();
+  const cs = BASE_CELL * S.zoom;
+  const x = Math.floor((ev.clientX - r.left - PAD_L) / cs);
+  const y = Math.floor((ev.clientY - r.top - PAD_T) / cs);
+  if(x < 0 || y < 0 || x >= S.cols || y >= S.rows) return null;
+  return { x:x, y:y };
+}
+
+function updatePreview(cx, cy){
+  drag.preview = drag.tool === 'line'
+    ? linePoints(drag.startX, drag.startY, cx, cy)
+    : rectPoints(drag.startX, drag.startY, cx, cy);
+}
+
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+canvas.addEventListener('pointerdown', function(ev){
+  if(ev.pointerType === 'touch' && !ev.isPrimary) return;   // 第二根手指留给双指手势
+  const c = cellAt(ev);
+  if(!c) return;
+
+  // 右键 = 吸色
+  if(ev.button === 2){
+    const v = S.grid[c.y * S.cols + c.x];
+    if(v >= 0){ S.color = v; renderPalette(); toast('已吸取 ' + palette[v].code + ' ' + palette[v].name); }
+    return;
+  }
+  if(ev.button !== 0) return;
+
+  canvas.setPointerCapture(ev.pointerId);
+
+  if(S.tool === 'picker'){
+    const v = S.grid[c.y * S.cols + c.x];
+    if(v >= 0){ S.color = v; renderPalette(); render(); }
+    return;
+  }
+
+  if(S.tool === 'same'){
+    pickSame(c.x, c.y);
+    return;
+  }
+
+  if(S.tool === 'measure'){
+    drag = { tool:'measure', startX: c.x, startY: c.y };
+    S.roi = { x: c.x, y: c.y, w: 1, h: 1 };
+    canvas.setPointerCapture(ev.pointerId);
+    requestRender();
+    return;
+  }
+
+  pushHistory();
+  touchPaintAt = Date.now();
+
+  if(S.tool === 'fill'){
+    bucketFill(c.x, c.y);
+    commit();
+    return;
+  }
+
+  drag = {
+    tool: S.tool,
+    startX: c.x, startY: c.y,
+    lastX: c.x, lastY: c.y,
+    preview: null
+  };
+
+  if(S.tool === 'eraser'){
+    eraseBlockAt(c.x, c.y);
+  }else if(S.tool === 'pen'){
+    setCell(c.x, c.y, S.color);
+  }else{
+    updatePreview(c.x, c.y);
+  }
+  requestRender();
+});
+
+canvas.addEventListener('pointermove', function(ev){
+  const c = cellAt(ev);
+  S.hover = c;
+  updatePosInfo(c);
+
+  if(drag && c && drag.tool === 'measure'){
+    const x0 = Math.min(drag.startX, c.x), y0 = Math.min(drag.startY, c.y);
+    const x1 = Math.max(drag.startX, c.x), y1 = Math.max(drag.startY, c.y);
+    S.roi = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+    requestRender();
+    return;
+  }
+
+  if(drag && c){
+    if(drag.tool === 'eraser'){
+      eraseStroke(drag.lastX, drag.lastY, c.x, c.y);
+      drag.lastX = c.x;
+      drag.lastY = c.y;
+    }else if(drag.tool === 'pen'){
+      strokeLine(drag.lastX, drag.lastY, c.x, c.y, S.color);
+      drag.lastX = c.x;
+      drag.lastY = c.y;
+    }else{
+      updatePreview(c.x, c.y);
+    }
+  }
+  requestRender();
+});
+
+function endStroke(ev){
+  if(drag && drag.tool === 'measure'){
+    drag = null;
+    S.hover = null;
+    computeRoi();
+    requestRender();
+    if(ev && canvas.hasPointerCapture && canvas.hasPointerCapture(ev.pointerId)){
+      canvas.releasePointerCapture(ev.pointerId);
+    }
+    return;
+  }
+  if(drag){
+    if((drag.tool === 'line' || drag.tool === 'rect') && drag.preview){
+      const val = S.color;
+      drag.preview.forEach(p => setCell(p[0], p[1], val));
+    }
+    drag = null;
+    S.hover = null;
+    commit();
+  }
+  if(ev && canvas.hasPointerCapture && canvas.hasPointerCapture(ev.pointerId)){
+    canvas.releasePointerCapture(ev.pointerId);
+  }
+}
+canvas.addEventListener('pointerup', endStroke);
+canvas.addEventListener('pointercancel', endStroke);
+canvas.addEventListener('pointerleave', function(){ S.hover = null; requestRender(); });
+
+// Ctrl + 滚轮缩放
+wrap.addEventListener('wheel', function(ev){
+  if(!ev.ctrlKey && !ev.metaKey) return;
+  ev.preventDefault();
+  zoomBy(ev.deltaY < 0 ? 1.12 : 1 / 1.12, { clientX: ev.clientX, clientY: ev.clientY });
+}, { passive:false });
+
+/* 整个页面禁用 Ctrl + 滚轮的浏览器缩放，避免变成"整页从左上角放大" */
+window.addEventListener('wheel', function(ev){
+  if(ev.ctrlKey || ev.metaKey) ev.preventDefault();
+}, { passive:false });
+window.addEventListener('keydown', function(ev){
+  if((ev.ctrlKey || ev.metaKey) && (ev.key === '=' || ev.key === '+' || ev.key === '-' || ev.key === '_')){
+    ev.preventDefault();          // 关掉浏览器自带的 Ctrl +/- 整页缩放
+  }
+});
+
+/* ---------- 双指捏合：只缩放 / 平移图纸，界面布局完全不动 ---------- */
+const TOUCH = window.matchMedia('(pointer: coarse)').matches;   // 手机 / 平板为 true，鼠标为 false
+let pinpoint = null;          // {d, z, mx, my}
+let touchPaintAt = 0;         // 最近一次落笔时间，用来识别"误触"
+
+function touchMid(t){
+  return {
+    x: (t[0].clientX + t[1].clientX) / 2,
+    y: (t[0].clientY + t[1].clientY) / 2
+  };
+}
+function touchGap(t){
+  return Math.max(1, Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY));
+}
+
+/* 双指落下的瞬间，把第一根手指刚蹭出来的那一笔撤回去 */
+function dropAccidentalStroke(){
+  if(drag){ drag = null; S.hover = null; }
+  if(Date.now() - touchPaintAt < 450 && undoStack.length){
+    restoreSnapshot(undoStack.pop());
+    updateHistoryUI();
+  }else{
+    requestRender();
+  }
+}
+
+wrap.addEventListener('touchstart', function(ev){
+  if(ev.touches.length < 2) return;
+  ev.preventDefault();
+  dropAccidentalStroke();
+  const t = ev.touches, m = touchMid(t);
+  pinpoint = { d: touchGap(t), z: S.zoom, mx: m.x, my: m.y };
+}, { passive:false });
+
+wrap.addEventListener('touchmove', function(ev){
+  if(!pinpoint) return;
+  if(ev.touches.length < 2){ pinpoint = null; return; }
+  ev.preventDefault();
+
+  const t = ev.touches, m = touchMid(t);
+  const lo = Math.min(0.35, minZoomFor());
+  const z  = clamp(pinpoint.z * (touchGap(t) / pinpoint.d), lo, 3);
+
+  const r0  = canvas.getBoundingClientRect();
+  const relX = pinpoint.mx - r0.left;     // 上一帧手指中点相对画布的偏移
+  const relY = pinpoint.my - r0.top;
+
+  if(Math.abs(z - S.zoom) > 0.0001){
+    const k = z / pinpoint.z;
+    S.zoom = z;
+    render();                              // 同步重建画布尺寸（界面其它部分不动）
+    const r1 = canvas.getBoundingClientRect();
+    // 让缩放前手指下的那一点重新回到手指位置；手指整体移动时自然变成平移
+    wrap.scrollLeft += (r1.left + relX * k) - m.x;
+    wrap.scrollTop  += (r1.top  + relY * k) - m.y;
+  }else{
+    wrap.scrollLeft += pinpoint.mx - m.x;  // 纯双指拖动 = 平移
+    wrap.scrollTop  += pinpoint.my - m.y;
+  }
+  pinpoint = { d: touchGap(t), z: S.zoom, mx: m.x, my: m.y };
+}, { passive:false });
+
+function endPinch(ev){
+  if(ev.touches && ev.touches.length >= 2){
+    const t = ev.touches, m = touchMid(t);
+    pinpoint = { d: touchGap(t), z: S.zoom, mx: m.x, my: m.y };
+  }else{
+    pinpoint = null;
+  }
+}
+wrap.addEventListener('touchend', endPinch, { passive:true });
+wrap.addEventListener('touchcancel', endPinch, { passive:true });
+
+// 手机浏览器双击不再缩放整页
+wrap.addEventListener('dblclick', function(ev){ ev.preventDefault(); });
+
+// 操作提示按设备切换文案
+document.getElementById('hint').textContent = TOUCH
+  ? '单指涂抹 · 双指捏合缩放 / 平移图纸'
+  : '左键涂抹 · 右键吸色 · Ctrl + 滚轮缩放';
+
+/* 画布缩到刚好铺满容器时的倍率，超长画布允许比 0.35 更小的缩放 */
+function minZoomFor(){
+  const availW = Math.max(160, wrap.clientWidth - 76);
+  const availH = Math.max(160, wrap.clientHeight - 76);
+  const z = Math.min(
+    availW / (S.cols * BASE_CELL + PAD_L + PAD_R),
+    availH / (S.rows * BASE_CELL + PAD_T + PAD_B)
+  );
+  return Math.min(1, Math.max(0.008, z));
+}
+
+function zoomBy(f, anchor){
+  const lo = Math.min(0.35, minZoomFor());
+  const next = clamp(S.zoom * f, lo, 3);
+  if(Math.abs(next - S.zoom) < 0.0005) return;
+
+  // 以鼠标（或触摸点）所在位置为锚点缩放：缩放前后该点仍停在鼠标下
+  let ax = null, ay = null, ra = null;
+  if(!anchor && wrap){ const wr = wrap.getBoundingClientRect(); anchor = { clientX: wr.left + wr.width / 2, clientY: wr.top + wr.height / 2 }; }
+  if(anchor){
+    ax = (typeof anchor.clientX === 'number') ? anchor.clientX : anchor.x;
+    ay = (typeof anchor.clientY === 'number') ? anchor.clientY : anchor.y;
+    ra = canvas.getBoundingClientRect();
+    if(ra.width < 1 || ra.height < 1){ ax = null; }
+  }
+
+  S.zoom = next;
+  render();                       // 同步更新画布尺寸，下面的 rect 才是新尺寸
+
+  if(ax !== null){
+    const rb = canvas.getBoundingClientRect();
+    // 鼠标点在画布内的相对位置（0–1），缩放后同一相对点的新屏幕坐标
+    const rx = (ax - ra.left) / ra.width;
+    const ry = (ay - ra.top) / ra.height;
+    const nx = rb.left + rx * rb.width;
+    const ny = rb.top + ry * rb.height;
+    wrap.scrollLeft += (nx - ax);
+    wrap.scrollTop += (ny - ay);
+  }
+}
+
+function fitView(){
+  const availW = wrap.clientWidth - 76;
+  const availH = wrap.clientHeight - 76;
+  if(availW <= 0 || availH <= 0) return;
+  const needW = S.cols * BASE_CELL + PAD_L + PAD_R;
+  const needH = S.rows * BASE_CELL + PAD_T + PAD_B;
+  S.zoom = clamp(Math.min(availW / needW, availH / needH), Math.min(0.35, minZoomFor()), 1.35);
+  requestRender();
+}
+
+function updatePosInfo(c){
+  document.getElementById('posInfo').textContent = c ? ('第 ' + (c.x + 1) + ' 列 · 第 ' + (c.y + 1) + ' 行') : '—';
+}
+
+/* ---------- 10a2. 选区测量：一块区域里的格数、面积、颜色、占比 ---------- */
+function computeRoi(){
+  const r = S.roi;
+  if(!r) return;
+  const mm = S.mmPerBead || 0;
+  const cells = r.w * r.h;
+  const counts = new Map();
+  let filled = 0;
+  const top = curLayer();
+  const order = S.layers.slice().reverse().filter(function(L){ return L.visible; });
+  for(let y = r.y; y < r.y + r.h && y < S.rows; y++){
+    for(let x = r.x; x < r.x + r.w && x < S.cols; x++){
+      let v = -1;
+      for(let i = 0; i < order.length; i++){
+        const val = order[i].grid[y * S.cols + x];
+        if(val >= 0){ v = val; break; }
+      }
+      if(v >= 0){
+        filled++;
+        counts.set(v, (counts.get(v) || 0) + 1);
+      }
+    }
+  }
+  const totalAll = countMerged().total || 1;
+  const perimeter = 2 * (r.w + r.h);
+  const arr = Array.from(counts.entries()).sort(function(a, b){ return b[1] - a[1]; }).slice(0, 4);
+  const chips = arr.map(function(e){
+    const p = palette[e[0]] || { hex:'#ccc', code:'?', name:'?' };
+    return '<span style="display:inline-flex;align-items:center;gap:3px;margin-right:7px">' +
+           '<i style="background:' + p.hex + ';width:9px;height:9px;border-radius:2px;display:inline-block"></i>' +
+           '<span>' + p.code + '×' + e[1] + '</span></span>';
+  }).join('');
+
+  const card = document.getElementById('roiCard');
+  card.hidden = false;
+  card.innerHTML =
+    '<div class="rc-head"><b>选区测量</b><button id="roiClose" title="关闭测量结果">✕</button></div>' +
+    '<div class="rc-row">区域 <b>' + r.w + '×' + r.h + '</b> 格 · 共 <b>' + cells + '</b> 格</div>' +
+    '<div class="rc-row">已摆 <b>' + filled + '</b> 颗 · 空白 <b>' + (cells - filled) + '</b> 格 · 填充率 <b>' + (filled / cells * 100).toFixed(1) + '%</b></div>' +
+    '<div class="rc-row">颜色 <b>' + counts.size + '</b> 种 · 占全图 <b>' + (filled / totalAll * 100).toFixed(1) + '%</b>（' + filled + ' / ' + totalAll + ' 颗）</div>' +
+    (mm > 0
+      ? '<div class="rc-row">区域尺寸 <b>' + (r.w * mm).toFixed(1) + ' × ' + (r.h * mm).toFixed(1) + ' mm</b> · 面积 <b>' + fmtArea(cells * mm * mm) + '</b></div>' +
+        '<div class="rc-row">已摆物体面积 <b>' + fmtArea(filled * mm * mm) + '</b></div>'
+      : '<div class="rc-row">物理尺寸：把「标尺 1 颗」填上毫米数后显示</div>') +
+    '<div class="rc-row">周长 <b>' + perimeter + '</b> 格' + (mm > 0 ? '（' + (perimeter * mm).toFixed(1) + ' mm）' : '') + '</div>' +
+    (chips ? '<div class="rc-row"><span style="color:#9A9187">主要色</span> ' + chips + '</div>' : '');
+  const cl = document.getElementById('roiClose');
+  if(cl) cl.addEventListener('click', function(){ S.roi = null; card.hidden = true; render(); });
+}
+
+/* ---------- 10a3. 颗粒分析：连通域 + 面积/圆形度过滤 ---------- */
+let granList = null;
+
+function mergedShapeGrid(){
+  const mg = mergedGrid();
+  if(S.shape === 'circle'){
+    for(let y = 0; y < S.rows; y++){
+      for(let x = 0; x < S.cols; x++){
+        if(!inShape(x, y)) mg[y * S.cols + x] = -1;
+      }
+    }
+  }
+  return mg;
+}
+
+function granAnalyze(){
+  const cols = S.cols, rows = S.rows, n = cols * rows;
+  if(n > 4000000){ toast('颗粒分析建议在 2000×2000 以内的图纸上做，先缩小尺寸'); return null; }
+  const mg = mergedShapeGrid();
+  const seen = new Uint8Array(n);
+  const stack = new Int32Array(n);
+  const out = [];
+  for(let i = 0; i < n; i++){
+    const v = mg[i];
+    if(v < 0 || seen[i]) continue;
+    let sp = 0;
+    stack[sp++] = i;
+    seen[i] = 1;
+    const cells = [];
+    let minX = cols, minY = rows, maxX = -1, maxY = -1;
+    while(sp > 0){
+      const p = stack[--sp];
+      cells.push(p);
+      const x = p % cols, y = (p - x) / cols;
+      if(x < minX) minX = x; if(x > maxX) maxX = x;
+      if(y < minY) minY = y; if(y > maxY) maxY = y;
+      if(x > 0){ const q = p - 1; if(!seen[q] && mg[q] === v){ seen[q] = 1; stack[sp++] = q; } }
+      if(x < cols - 1){ const q = p + 1; if(!seen[q] && mg[q] === v){ seen[q] = 1; stack[sp++] = q; } }
+      if(y > 0){ const q = p - cols; if(!seen[q] && mg[q] === v){ seen[q] = 1; stack[sp++] = q; } }
+      if(y < rows - 1){ const q = p + cols; if(!seen[q] && mg[q] === v){ seen[q] = 1; stack[sp++] = q; } }
+    }
+    // 周长 = 4 连通边界边数
+    let per = 0, sx = 0, sy = 0;
+    for(let k = 0; k < cells.length; k++){
+      const p = cells[k];
+      const x = p % cols, y = (p - x) / cols;
+      sx += x + 0.5; sy += y + 0.5;
+      if(x === 0 || mg[p - 1] !== v) per++;
+      if(x === cols - 1 || mg[p + 1] !== v) per++;
+      if(y === 0 || mg[p - cols] !== v) per++;
+      if(y === rows - 1 || mg[p + cols] !== v) per++;
+    }
+    const area = cells.length;
+    const circ = per > 0 ? (4 * Math.PI * area) / (per * per) : 0;
+    out.push({
+      v: v, area: area, per: per, circ: circ,
+      cx: sx / area, cy: sy / area,
+      x0: minX, y0: minY, w: maxX - minX + 1, h: maxY - minY + 1,
+      cells: cells
+    });
+  }
+  out.sort(function(a, b){ return b.area - a.area; });
+  return out;
+}
+
+function granFilter(list){
+  const minA = Math.max(1, +(document.getElementById('granMinA').value) || 1);
+  const maxA = Math.max(minA, +(document.getElementById('granMaxA').value) || 999999);
+  const minC = Math.min(1, Math.max(0, +(document.getElementById('granCirc').value) || 0));
+  return list.filter(function(g){ return g.area >= minA && g.area <= maxA && g.circ >= minC; });
+}
+
+function granRender(){
+  const all = granAnalyze();
+  if(!all) return;
+  const keep = granFilter(all);
+  granList = keep;
+  const mm = S.mmPerBead || 0;
+  const sum = document.getElementById('granSum');
+  const areaAll = keep.reduce(function(s, g){ return s + g.area; }, 0);
+  const avgCirc = keep.length ? keep.reduce(function(s, g){ return s + g.circ; }, 0) / keep.length : 0;
+  sum.innerHTML = '共找到 <b>' + all.length + '</b> 个颗粒，符合条件 <b>' + keep.length + '</b> 个 · 合计 <b>' +
+    areaAll.toLocaleString() + '</b> 颗' + (mm > 0 ? '（' + fmtArea(areaAll * mm * mm) + '）' : '') +
+    ' · 平均圆形度 <b>' + avgCirc.toFixed(2) + '</b>';
+  const tb = document.getElementById('granTable');
+  if(!keep.length){ tb.innerHTML = '<p style="padding:10px;color:#A9A29A;font-size:11.5px">没有符合条件的颗粒，放宽范围试试</p>'; return; }
+  const rows = keep.slice(0, 300).map(function(g, k){
+    const p = palette[g.v] || { code:'?', hex:'#ccc' };
+    return '<tr><td><i class="gdot" style="background:' + p.hex + '"></i>' + (k + 1) + ' · ' + p.code + '</td>' +
+      '<td>' + g.area + '</td>' +
+      '<td>' + g.per + '</td>' +
+      '<td>' + g.circ.toFixed(2) + '</td>' +
+      '<td>' + g.w + '×' + g.h + '</td>' +
+      '<td>' + g.cx.toFixed(1) + ',' + g.cy.toFixed(1) + '</td>' +
+      (mm > 0 ? '<td>' + fmtArea(g.area * mm * mm) + '</td>' : '') + '</tr>';
+  }).join('');
+  tb.innerHTML = '<table><thead><tr><th>颗粒 · 色号</th><th>面积(颗)</th><th>周长</th><th>圆形度</th><th>外框</th><th>质心</th>' +
+    (mm > 0 ? '<th>物理面积</th>' : '') + '</tr></thead><tbody>' + rows + '</tbody></table>' +
+    (keep.length > 300 ? '<p style="padding:8px;color:#A9A29A;font-size:11px">只列出前 300 个，导出 CSV 可得全部</p>' : '');
+}
+
+function granExportCsv(){
+  if(!granList || !granList.length){ toast('先点“开始分析”'); return; }
+  const mm = S.mmPerBead || 0;
+  const lines = ['序号,色号,名称,HEX,面积_颗,面积_mm2,周长_格,周长_mm,圆形度,外框宽,外框高,左上X,左上Y,质心X,质心Y'];
+  granList.forEach(function(g, k){
+    const p = palette[g.v] || { code:'?', name:'未知', hex:'#CCCCCC' };
+    lines.push([k + 1, p.code, p.name, p.hex, g.area,
+      mm > 0 ? (g.area * mm * mm).toFixed(2) : '',
+      g.per, mm > 0 ? (g.per * mm).toFixed(1) : '',
+      g.circ.toFixed(3), g.w, g.h, g.x0, g.y0, g.cx.toFixed(2), g.cy.toFixed(2)].join(','));
+  });
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' });
+  downloadBlob(blob, '快乐拼豆_颗粒分析_' + csvStamp() + '.csv');
+  toast('颗粒清单已导出（' + granList.length + ' 个）');
+}
+
+function granSelect(){
+  if(!granList || !granList.length){ toast('先点“开始分析”'); return; }
+  const vis = S.layers.filter(function(L){ return L.visible; });
+  if(vis.length !== 1){ toast('选中颗粒要求只保留一层（当前 ' + vis.length + ' 层可见），先隐藏其他图层'); return; }
+  const L = vis[0];
+  S.layer = S.layers.indexOf(L);
+  const cells = [];
+  for(let k = 0; k < granList.length; k++){
+    const c = granList[k].cells;
+    for(let j = 0; j < c.length; j++) cells.push(c[j]);
+  }
+  S.selHits = cells;
+  S.selColor = granList.every(function(g){ return g.v === granList[0].v; }) ? granList[0].v : -1;
+  updateSelBar();
+  render();
+  document.getElementById('granDlg').hidden = true;
+  toast('已选中 ' + cells.length.toLocaleString() + ' 格，用底部操作条统一换色或删除');
+}
+
+document.getElementById('btnGran').addEventListener('click', function(){
+  const d = document.getElementById('granDlg');
+  d.hidden = false;
+  const mm = S.mmPerBead || 0;
+  document.getElementById('granSum').textContent = mm > 0
+    ? '标尺：1 颗 = ' + mm + ' mm（可在统计面板改）'
+    : '还没设标尺，物理面积会留空；在统计面板「标尺 1 颗」里填毫米数即可';
+  document.getElementById('granTable').innerHTML = '';
+  granList = null;
+});
+document.getElementById('granClose').addEventListener('click', function(){
+  document.getElementById('granDlg').hidden = true;
+});
+document.getElementById('btnGranRun').addEventListener('click', granRender);
+document.getElementById('btnGranCsv').addEventListener('click', granExportCsv);
+document.getElementById('btnGranSel').addEventListener('click', granSelect);
+
+/* ---------- 10b. 同色选择：一次选中某颜色的全部色块 ---------- */
+function selHitsOf(v, L){
+  const g = (L || curLayer()).grid;
+  const hits = [];
+  for(let i = 0; i < g.length; i++){ if(g[i] === v) hits.push(i); }
+  return hits;
+}
+
+function updateSelBar(){
+  const bar = document.getElementById('selBar');
+  if(!bar) return;
+  if(!S.selHits || !S.selHits.length){
+    bar.classList.remove('show');
+    bar.style.opacity = '0';
+    bar.style.pointerEvents = 'none';
+    return;
+  }
+  const p = (S.selColor >= 0)
+    ? (palette[S.selColor] || { code:'?', name:'未知色', hex:'#CCCCCC' })
+    : { code:'多色', name:'颗粒', hex:'#8C8478' };
+  bar.innerHTML =
+    '<i class="sdot" style="background:' + p.hex + '"></i>' +
+    '<span class="stxt">已选中 <b>' + S.selHits.length.toLocaleString() + '</b> 颗 ' + p.code + ' ' + p.name + '</span>' +
+    '<button class="primary" data-act="replace" title="把选中的同色块换成当前调色板选中的颜色">替换为当前色</button>' +
+    '<button class="danger" data-act="del" title="删除选中的同色块">删除</button>' +
+    '<button data-act="cancel">取消</button>';
+  bar.classList.add('show');
+  bar.style.opacity = '1';
+  bar.style.pointerEvents = 'auto';
+}
+
+function clearSel(silent){
+  if(!S.selHits) return;
+  S.selHits = null; S.selColor = -1;
+  updateSelBar();
+  render();
+  if(!silent) toast('已取消选择');
+}
+
+function selectByValue(v, quiet){
+  const L = curLayer();
+  if(!L) return;
+  if(v === undefined || v === null || v < 0){ toast('这一格是空的，点有豆子的格子'); return; }
+  const hits = selHitsOf(v, L);
+  if(!hits.length){ toast('当前图层没有这个颜色'); return; }
+  S.selHits = hits;
+  S.selColor = v;
+  const p = palette[v] || { code:'?', name:'未知色', hex:'#CCCCCC' };
+  updateSelBar();
+  render();
+  if(!quiet) toast('已选中 ' + hits.length.toLocaleString() + ' 颗 ' + p.code + ' ' + p.name + ' · ' + L.name);
+}
+
+function pickSame(x, y){
+  const L = curLayer();
+  if(!L) return;
+  selectByValue(L.grid[y * S.cols + x]);
+}
+
+function applySel(mode){
+  if(!S.selHits || !S.selHits.length) return;
+  const L = curLayer();
+  const v = (mode === 'del') ? -1 : S.color;
+  const n = S.selHits.length;
+  const p = palette[S.selColor] || { code:'?', name:'未知色', hex:'#CCCCCC' };
+  const q = (v >= 0) ? (palette[v] || { code:'?', name:'未知色' }) : null;
+  pushHistory();
+  const hits = S.selHits;
+  for(let k = 0; k < hits.length; k++) L.grid[hits[k]] = v;
+  L.dirty = true;
+  if(L.img) fillLayerPixels(L);
+  S.selHits = null; S.selColor = -1;
+  updateSelBar();
+  commit();
+  render();
+  toast(mode === 'del'
+    ? '已删除 ' + n.toLocaleString() + ' 颗 ' + p.code + ' ' + p.name
+    : '已把 ' + n.toLocaleString() + ' 颗 ' + p.code + ' 换成 ' + q.code + ' ' + q.name);
+}
+
+document.getElementById('selBar').addEventListener('click', function(ev){
+  const b = ev.target.closest('button');
+  if(!b) return;
+  const act = b.dataset.act;
+  if(act === 'replace') applySel('replace');
+  else if(act === 'del') applySel('del');
+  else if(act === 'cancel') clearSel();
+});
+
+/* ---------- 11. UI 绑定 ---------- */
+function setTool(t){
+  S.tool = t;
+  document.querySelectorAll('#toolGroup .tool').forEach(b => {
+    b.classList.toggle('active', b.dataset.tool === t);
+  });
+  canvas.style.cursor = (t === 'picker') ? 'copy' : (t === 'same' ? 'cell' : 'crosshair');
+  if(t !== 'same' && S.selHits) clearSel(true);
+  if(t !== 'measure'){
+    S.roi = null;
+    const rc = document.getElementById('roiCard');
+    if(rc) rc.hidden = true;
+  }else{
+    toast(TOUCH ? '按住拖出矩形，松手看格数、面积与占比' : '按住左键拖出矩形，松手看测量结果');
+  }
+  const eb = document.getElementById('eraseGroup');
+  if(eb) eb.hidden = (t !== 'eraser');
+  if(t === 'eraser') updateEraseUI(true);
+  requestRender();
+}
+
+/* 橡皮擦尺寸：输入框与说明同步 */
+function setEraseSize(v, quiet){
+  let n = parseInt(v, 10);
+  if(isNaN(n) || n < 1) n = 1;
+  if(n > 2000) n = 2000;
+  S.eraseN = n;
+  updateEraseUI(false);
+  if(!quiet) toast('橡皮擦改为 ' + n + '×' + n + ' · 一次擦掉 ' + (n * n) + ' 格');
+  requestRender();
+}
+
+function updateEraseUI(hint){
+  const inp = document.getElementById('eraseN');
+  const sq = document.getElementById('eraseSq');
+  if(!inp || !sq) return;
+  const n = S.eraseN || 1;
+  if(inp.value !== String(n)) inp.value = n;
+  sq.textContent = n + '×' + n + ' · ' + (n * n) + ' 格';
+  inp.title = '橡皮擦边长（格）：填 ' + n + ' 就是 ' + n + '×' + n + ' 共 ' + (n * n) + ' 格；可任意输入，上不封顶（最大 2000）';
+  if(hint && TOUCH){
+    toast('橡皮擦 ' + n + '×' + n + '：一次擦 ' + (n * n) + ' 格，点左侧数字可改大小');
+  }
+}
+
+document.getElementById('eraseN').addEventListener('change', function(){ setEraseSize(this.value); });
+document.getElementById('eraseN').addEventListener('input', function(){ setEraseSize(this.value, true); });
+document.getElementById('eraseN').addEventListener('blur', function(){ setEraseSize(this.value, true); });
+document.getElementById('eraseN').addEventListener('keydown', function(ev){
+  if(ev.key === 'Enter'){ ev.preventDefault(); setEraseSize(this.value); this.blur(); }
+  ev.stopPropagation();
+});
+
+document.getElementById('toolGroup').addEventListener('click', function(ev){
+  const btn = ev.target.closest('.tool');
+  if(btn) setTool(btn.dataset.tool);
+});
+
+document.getElementById('paletteBox').addEventListener('click', function(ev){
+  const sw = ev.target.closest('.swatch');
+  if(!sw) return;
+  S.color = parseInt(sw.dataset.idx, 10);
+  renderPalette();
+  render();
+});
+
+/* 彩色三档 / 灰度三档切换 */
+let lastColorLv = '32', lastGrayLv = '16';
+
+function setPalMode(mode){
+  if(mode === S.palMode) return;
+  if(S.mode === 'gray') lastGrayLv = mode; else lastColorLv = mode;
+  switchPalette(S.mode, mode, true);
+}
+
+function setPalKind(kind){
+  if(kind === S.mode) return;
+  if(S.mode === 'gray') lastGrayLv = S.palMode; else lastColorLv = S.palMode;
+  switchPalette(kind, kind === 'gray' ? lastGrayLv : lastColorLv, true);
+}
+
+document.getElementById('palMode').addEventListener('click', function(ev){
+  const b = ev.target.closest('button[data-mode]');
+  if(!b) return;
+  setPalMode(b.dataset.mode);
+});
+
+document.getElementById('palModeGray').addEventListener('click', function(ev){
+  const b = ev.target.closest('button[data-mode]');
+  if(!b) return;
+  setPalMode(b.dataset.mode);
+});
+
+document.getElementById('palKind').addEventListener('click', function(ev){
+  const b = ev.target.closest('button[data-kind]');
+  if(!b) return;
+  setPalKind(b.dataset.kind);
+});
+
+document.getElementById('tgGrid').addEventListener('click', function(){
+  S.showGrid = !S.showGrid;
+  this.classList.toggle('on', S.showGrid);
+  render();
+});
+
+document.getElementById('tgBead').addEventListener('click', function(){
+  S.bead = !S.bead;
+  this.classList.toggle('on', S.bead);
+  render();
+});
+
+document.getElementById('tgMirror').addEventListener('click', function(){
+  S.mirror = !S.mirror;
+  this.classList.toggle('on', S.mirror);
+  toast(S.mirror ? '左右对称绘制：已开启' : '左右对称绘制：已关闭');
+});
+
+document.getElementById('btnUndo').addEventListener('click', undo);
+document.getElementById('btnRedo').addEventListener('click', redo);
+document.getElementById('btnZoomIn').addEventListener('click', function(){ zoomBy(1.2); });
+document.getElementById('btnZoomOut').addEventListener('click', function(){ zoomBy(1 / 1.2); });
+
+document.getElementById('btnClear').addEventListener('click', function(){
+  pushHistory();
+  const L = curLayer();
+  L.grid.fill(-1);
+  fillLayerPixels(L);
+  commit();
+  toast('「' + L.name + '」已清空（可撤销）');
+});
+
+/* 尺寸 */
+function syncSizeInputs(){
+  const inpCols = document.getElementById('inpCols');
+  const inpRows = document.getElementById('inpRows');
+  const inpDiam = document.getElementById('inpDiam');
+  const circle = S.shape === 'circle';
+  inpCols.value = S.cols;
+  inpRows.value = S.rows;
+  inpDiam.value = S.diam;
+  inpCols.disabled = circle;      // 圆形时画布边长由直径决定
+  inpRows.disabled = circle;
+  document.getElementById('btnResize').disabled = false;   // 圆形时也用它应用直径
+  document.getElementById('diamWrap').hidden = !circle;
+  document.querySelectorAll('#shapeCtrl button').forEach(function(b){
+    b.classList.toggle('on', b.dataset.shape === S.shape);
+  });
+}
+
+/* 切换方形 / 圆形图纸：圆形只做遮罩，不改动图层数据 */
+function setShape(shape){
+  if(shape !== 'circle' && shape !== 'rect') return;
+  if(shape === S.shape) return;
+  if(shape === 'circle'){
+    const d0 = clamp(Math.round(S.diam || Math.min(S.cols, S.rows)), 8, Math.min(MAX_COLS, MAX_ROWS));
+    if(S.layers.length > layersCapFor(d0 * d0)){
+      toast('这么大的圆建议先把图层减到 4 层以内，避免内存吃紧');
+      return;
+    }
+    S.shape = 'circle';
+    S.diam = d0;
+    if(S.cols !== d0 || S.rows !== d0) resizeGrid(d0, d0, 'center');
+    else { rebuildShapeMask(); syncSizeInputs(); commit(); fitView(); }
+    toast('已改为圆形图纸 ⌀' + S.diam + ' 格 · 圆外透明且不能落笔，直径可随时调整');
+  }else{
+    S.shape = 'rect';
+    rebuildShapeMask();
+    syncSizeInputs();
+    commit();
+    fitView();
+    toast('已改回方形图纸');
+  }
+}
+
+/* 圆形图纸直径 */
+function applyDiam(v){
+  if(S.shape !== 'circle') return;
+  const d = clamp(Math.round(v), 8, Math.min(MAX_COLS, MAX_ROWS));
+  if(d === S.diam && S.cols === d && S.rows === d) return;
+  if(S.layers.length > layersCapFor(d * d)){
+    toast('这么大的圆建议先把图层减到 4 层以内，避免内存吃紧');
+    syncSizeInputs();
+    return;
+  }
+  S.diam = d;
+  if(S.cols === d && S.rows === d){
+    rebuildShapeMask();
+    syncSizeInputs();
+    commit();
+    fitView();
+    toast('圆形图纸直径已设为 ' + d + ' 格');
+  }else{
+    resizeGrid(d, d, 'center');    // 内部会重建掩码并提示
+  }
+}
+
+function resizeGrid(nc, nr, align){
+  nc = clamp(Math.round(nc), 8, MAX_COLS);
+  nr = clamp(Math.round(nr), 8, MAX_ROWS);
+  if(nc === S.cols && nr === S.rows) return;
+  const total = nc * nr;
+  const cap = layersCapFor(total);
+  if(S.layers.length > cap){
+    toast('该尺寸下最多 ' + cap + ' 层，请先减少图层再调整尺寸');
+    syncSizeInputs();
+    return;
+  }
+  if(total > 4000000){
+    // 先试分配一次（用 1 字节/格探底，确认设备内存够用），避免中途失败把画布弄坏
+    try{
+      const probe = new Uint8Array(total);
+      probe[total - 1] = 1;
+    }catch(e){
+      toast('内存不足：' + nc + ' × ' + nr + ' 太大，请减小尺寸');
+      syncSizeInputs();
+      return;
+    }
+  }
+  pushHistory();
+  const oc = S.cols, orw = S.rows;
+  const center = align === 'center';
+  const offX = center ? Math.round((nc - oc) / 2) : 0;
+  const offY = center ? Math.round((nr - orw) / 2) : 0;
+  S.layers.forEach(function(L){
+    const next = new Int16Array(nc * nr).fill(-1);
+    for(let y = 0; y < nr; y++){
+      const sy = y - offY;
+      if(sy < 0 || sy >= orw) continue;
+      const so = sy * oc, to = y * nc;
+      for(let x = 0; x < nc; x++){
+        const sx = x - offX;
+        if(sx < 0 || sx >= oc) continue;
+        next[to + x] = L.grid[so + sx];
+      }
+    }
+    L.grid = next;
+    L.cv = null; L.ictx = null; L.img = null; L.dirty = true;
+  });
+  S.cols = nc;
+  S.rows = nr;
+  S.grid = S.layers[S.active].grid;
+  syncLayerBuffers();
+  rebuildShapeMask();
+  syncSizeInputs();
+  renderLayers();
+  if(thumbMode()){
+    // 超高分辨率画布不保留跨尺寸的历史，避免撤销时错位
+    undoStack = [];
+    redoStack = [];
+    updateHistoryUI();
+  }
+  commit();
+  fitView();
+  toast(thumbMode()
+    ? nc + ' × ' + nr + ' 超高分辨率画布：以缩略图显示，适合导入图片生成图纸再导出打印'
+    : circleResizeMsg(nc, nr));
+}
+
+function circleResizeMsg(nc, nr){
+  return S.shape === 'circle'
+    ? '圆形图纸直径已设为 ' + S.diam + ' 格'
+    : '画布已调整为 ' + nc + ' × ' + nr;
+}
+
+/* 画布格数决定可开几层：面积越大，每层占用越高，层数随之收紧 */
+function layersCapFor(n){
+  if(n > 20000000) return 1;     // 2000 万格以上：只允许 1 层
+  if(n > 4000000) return 2;      // 400 万格以上：最多 2 层
+  if(n > 400000) return 4;
+  return MAX_LAYERS;
+}
+function maxLayersNow(){ return layersCapFor(S.cols * S.rows); }
+
+/* ---------- 图层操作 ---------- */
+function addLayer(){
+  const cap = maxLayersNow();
+  if(S.layers.length >= cap){
+    toast(cap < MAX_LAYERS
+      ? '当前画布较大，最多 ' + cap + ' 层（更大画布请先减小尺寸）'
+      : '最多 ' + MAX_LAYERS + ' 层');
+    return;
+  }
+  pushHistory();
+  const L = makeLayer('图层 ' + (S.layers.length + 1));
+  S.layers.push(L);
+  S.active = S.layers.length - 1;
+  S.grid = L.grid;
+  syncLayerBuffers();
+  renderLayers();
+  commit();
+  toast('已新建「' + L.name + '」，画笔将画在这一层');
+}
+
+function delLayer(){
+  if(S.layers.length <= 1){ toast('至少要保留一层'); return; }
+  pushHistory();
+  const gone = S.layers[S.active].name;
+  S.layers.splice(S.active, 1);
+  S.active = Math.min(S.active, S.layers.length - 1);
+  S.grid = S.layers[S.active].grid;
+  renderLayers();
+  commit();
+  toast('已删除「' + gone + '」');
+}
+
+function toggleLayerVisible(i){
+  const L = S.layers[i];
+  if(!L) return;
+  L.visible = !L.visible;
+  renderLayers();
+  renderStats();
+  scheduleSave();
+  requestRender();
+}
+
+const layerListEl = document.getElementById('layerList');
+layerListEl.addEventListener('click', function(ev){
+  const row = ev.target.closest('.layer-row');
+  if(!row) return;
+  const i = parseInt(row.dataset.idx, 10);
+  if(ev.target.closest('.eye')){ toggleLayerVisible(i); return; }
+  if(i !== S.active) setActiveLayer(i);
+});
+
+layerListEl.addEventListener('input', function(ev){
+  if(ev.target.type !== 'range') return;
+  const row = ev.target.closest('.layer-row');
+  const i = parseInt(row.dataset.idx, 10);
+  const L = S.layers[i];
+  if(!L) return;
+  const pct = parseInt(ev.target.value, 10);
+  L.opacity = clamp(pct / 100, 0.1, 1);
+  const lab = row.querySelector('.pct');
+  if(lab) lab.textContent = pct + '%';
+  requestRender();
+  scheduleSave();
+});
+
+document.getElementById('btnAddLayer').addEventListener('click', addLayer);
+document.getElementById('btnDelLayer').addEventListener('click', delLayer);
+
+document.getElementById('btnResize').addEventListener('click', function(){
+  if(S.shape === 'circle'){ applyDiam(parseInt(document.getElementById('inpDiam').value, 10)); return; }
+  const nc = parseInt(document.getElementById('inpCols').value, 10);
+  const nr = parseInt(document.getElementById('inpRows').value, 10);
+  if(isNaN(nc) || isNaN(nr)){ toast('请输入有效的列数与行数'); return; }
+  resizeGrid(nc, nr);
+});
+
+/* 图纸形状：方形 / 圆形 */
+document.getElementById('shapeCtrl').addEventListener('click', function(ev){
+  const b = ev.target.closest('button[data-shape]');
+  if(b) setShape(b.dataset.shape);
+});
+
+document.getElementById('inpDiam').addEventListener('change', function(){
+  const v = parseInt(this.value, 10);
+  if(isNaN(v)){ syncSizeInputs(); return; }
+  applyDiam(v);
+});
+document.getElementById('inpDiam').addEventListener('keydown', function(ev){
+  if(ev.key === 'Enter'){ ev.preventDefault(); this.blur(); }
+});
+
+/* 清空重来 */
+document.getElementById('btnClear').title = '清空画布';
+
+/* 导入图片 */
+const fileImg = document.getElementById('fileImg');
+const fileProj = document.getElementById('fileProj');
+
+document.getElementById('btnImg').addEventListener('click', function(){ openImportDlg(); });
+
+/* 导入用途选择：绘图彩色 / 科研灰度 */
+const impDlg = document.getElementById('importDlg');
+let impMode = 'color', impColorLv = '32', impGrayLv = '16', impHasContent = false;
+
+function openImportDlg(){
+  impMode = S.mode;
+  if(S.mode === 'color') impColorLv = S.palMode; else impGrayLv = S.palMode;
+  impHasContent = anyPainted();
+  renderImportDlg();
+  impDlg.hidden = false;
+}
+
+function renderImportDlg(){
+  document.getElementById('impColorBtn').classList.toggle('on', impMode === 'color');
+  document.getElementById('impGrayBtn').classList.toggle('on', impMode === 'gray');
+  const cur = impMode === 'gray' ? impGrayLv : impColorLv;
+  const list = impMode === 'gray'
+    ? [['8', '8 级'], ['16', '16 级'], ['32', '32 级']]
+    : [['32', '32 色'], ['128', '128 色'], ['256', '256 色']];
+  document.getElementById('impLv').innerHTML = list.map(function(x){
+    return '<button data-lv="' + x[0] + '" class="' + (x[0] === cur ? 'on' : '') + '">' + x[1] + '</button>';
+  }).join('');
+  document.getElementById('impHint').textContent = impMode === 'gray'
+    ? '科研灰度：按亮度量化为 ' + cur + ' 级灰阶，用于像素分类、面积占比与阈值筛选，流程对标 ImageJ 的颜色计数。'
+    : '绘图彩色：把图中颜色吸附到 ' + cur + ' 色拼豆色卡，用来出图纸、算备豆。';
+  document.getElementById('impNote').textContent = impHasContent
+    ? '画布已有豆子：切换色的用途会按新色卡重新映射已有颜色，可撤销。'
+    : '画布是空白的，切换用途不会影响任何内容。';
+}
+
+document.getElementById('impColorBtn').addEventListener('click', function(){ impMode = 'color'; renderImportDlg(); });
+document.getElementById('impGrayBtn').addEventListener('click', function(){ impMode = 'gray'; renderImportDlg(); });
+
+document.getElementById('impLv').addEventListener('click', function(ev){
+  const b = ev.target.closest('button[data-lv]');
+  if(!b) return;
+  if(impMode === 'gray') impGrayLv = b.dataset.lv; else impColorLv = b.dataset.lv;
+  renderImportDlg();
+});
+
+document.getElementById('impCancel').addEventListener('click', function(){ impDlg.hidden = true; });
+
+document.getElementById('impGo').addEventListener('click', function(){
+  impDlg.hidden = true;
+  const lv = impMode === 'gray' ? impGrayLv : impColorLv;
+  if(S.mode !== impMode || S.palMode !== lv) switchPalette(impMode, lv, true);
+  setTimeout(function(){ fileImg.click(); }, 90);
+});
+
+fileImg.addEventListener('change', function(){
+  const f = this.files && this.files[0];
+  this.value = '';
+  if(!f) return;
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = function(){
+    try{ imageToBeads(img); }catch(e){ toast('图片处理失败，请换一张试试'); }
+    URL.revokeObjectURL(url);
+  };
+  img.onerror = function(){ toast('这张图片读不出来，换一张试试'); URL.revokeObjectURL(url); };
+  img.src = url;
+});
+
+function imageToBeads(img){
+  const cols = S.cols, rows = S.rows;
+  // 先用一张不超过 2048 的中间画布取色，亿格级画布也不会撑爆显存
+  const sc = Math.min(1, 2048 / Math.max(cols, rows));
+  const tw = Math.max(8, Math.round(cols * sc));
+  const th = Math.max(8, Math.round(rows * sc));
+  const tmp = document.createElement('canvas');
+  tmp.width = tw;
+  tmp.height = th;
+  const g = tmp.getContext('2d');
+  g.imageSmoothingEnabled = true;
+  const scale = Math.min(tw / img.width, th / img.height);
+  const dw = Math.max(1, img.width * scale);
+  const dh = Math.max(1, img.height * scale);
+  g.drawImage(img, (tw - dw) / 2, (th - dh) / 2, dw, dh);
+
+  const px = g.getImageData(0, 0, tw, th).data;
+  pushHistory();
+  const target = curLayer();
+  const sameSize = (tw === cols && th === rows);
+  for(let i = 0; i < cols * rows; i++){
+    const x = i % cols, y = (i - x) / cols;
+    const sx = sameSize ? x : Math.min(tw - 1, Math.floor(x * tw / cols));
+    const sy = sameSize ? y : Math.min(th - 1, Math.floor(y * th / rows));
+    const o = (sy * tw + sx) * 4;
+    const a = px[o + 3];
+    if(a < 100){ target.grid[i] = -1; continue; }
+    const r = px[o], gg = px[o + 1], b = px[o + 2];
+    const hit = nearestIdx(r, gg, b);
+    if(S.mode === 'color' && S.palMode === '256'){
+      // 彩色 256 档：与色卡差距过大时收进“自定义”色组，尽量贴近原图
+      const c = paletteRgb(hit);
+      const diff = Math.abs(r - c[0]) + Math.abs(gg - c[1]) + Math.abs(b - c[2]);
+      target.grid[i] = diff > 96 ? addCustomColor(rgbToHex(r, gg, b)) : hit;
+    } else {
+      target.grid[i] = hit;
+    }
+  }
+  fillLayerPixels(target);
+  renderPalette();
+  commit();
+  toast('已转换为 ' + shapeLabel() + ' · ' + palLabel() + '（当前层）');
+}
+
+/* 导出 PNG 图纸 */
+document.getElementById('btnPng').addEventListener('click', exportPNG);
+
+/* 超高分辨率画布的图纸输出：用缩小位图合成，避免逐格绘制与巨型画布 */
+function renderSheetBig(simple){
+  const ts = thumbSize();
+  const comp = document.createElement('canvas');
+  comp.width = ts.w; comp.height = ts.h;
+  const cctx = comp.getContext('2d');
+  for(let k = 0; k < S.layers.length; k++){
+    const L = S.layers[k];
+    if(!L.visible || !L.cv) continue;
+    if(L.dirty && L.ictx){ L.ictx.putImageData(L.img, 0, 0); L.dirty = false; }
+    cctx.globalAlpha = L.opacity;
+    cctx.drawImage(L.cv, 0, 0);
+  }
+  cctx.globalAlpha = 1;
+
+  const res = countMerged();
+  const padT = simple ? 70 : 210, padL = 46, padR = 22, padB = simple ? 18 : 40;
+  const iw = 3400;
+  const ih = Math.round(iw * ts.h / ts.w);
+  const W = padL + iw + padR, H = padT + ih + padB;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const bigCircle = S.shape === 'circle';
+  const rcx = padL + iw / 2, rcy = padT + ih / 2, rr = (S.diam / 2) * (iw / S.cols);
+  g.fillStyle = '#FFFFFF';
+  g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#D9D3C9';
+  g.lineWidth = 2;
+  if(bigCircle){
+    g.save();
+    g.beginPath();
+    g.arc(rcx, rcy, rr, 0, Math.PI * 2);
+    g.clip();
+    g.drawImage(comp, padL, padT, iw, ih);
+    g.restore();
+    g.beginPath();
+    g.arc(rcx, rcy, rr, 0, Math.PI * 2);
+    g.stroke();
+  }else{
+    g.drawImage(comp, padL, padT, iw, ih);
+    g.strokeRect(padL, padT, iw, ih);
+  }
+
+  if(!simple){
+    g.fillStyle = '#2A2724';
+    g.font = '700 76px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+    g.textBaseline = 'alphabetic';
+    g.textAlign = 'left';
+    g.fillText('拼豆图纸', padL, 96);
+    g.fillStyle = '#9A938A';
+    g.font = '400 40px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText(shapeLabel() + '  ·  ' + S.layers.length + ' 层合成  ·  共 ' +
+      res.total.toLocaleString() + ' 颗  ·  ' + res.counts.size + ' 种颜色  ·  ' + palLabel(), padL, 158);
+    g.fillStyle = '#B4ADA3';
+    g.font = '400 34px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText('快乐拼豆 V' + VER + ' · 作者 ' + AUTHOR + ' · 超高分辨率画布，图纸为缩略比例', padL, H - 14);
+  }
+  return c;
+}
+
+function renderSheet(k, simple, src){
+  if(!src && S.cols * S.rows > 4000000) return renderSheetBig(simple);
+  const mg = src || mergedGrid();
+  let cs = 32;
+  if(S.cols > 60 || S.rows > 60) cs = clamp(Math.floor(2400 / Math.max(S.cols, S.rows)), 2, 32);
+  const padT = simple ? 38 : 92, padL = 46, padR = 22, padB = simple ? 18 : 26;
+  const W = padL + S.cols * cs + padR;
+  const H = padT + S.rows * cs + padB;
+  const c = document.createElement('canvas');
+  c.width = Math.round(W * k);
+  c.height = Math.round(H * k);
+  const g = c.getContext('2d');
+  g.scale(k, k);
+  const originX = padL, originY = padT, cw = S.cols * cs, ch = S.rows * cs;
+  const circle = S.shape === 'circle';
+  const scx = originX + cw / 2, scy = originY + ch / 2, sR = (S.diam / 2) * cs;
+  if(!circle){ g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H); }   // 圆形：圆外透明
+
+  let total = 0;
+  const set = new Set();
+  for(let i = 0; i < mg.length; i++){
+    if(mg[i] >= 0){ total++; set.add(mg[i]); }
+  }
+
+  if(!simple){
+    g.fillStyle = '#2A2724';
+    g.font = '700 22px "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+  g.textBaseline = 'alphabetic';
+  g.textAlign = 'left';
+  g.fillText('拼豆图纸', padL, 46);
+
+  g.fillStyle = '#9A938A';
+  g.font = '400 12px "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+  g.fillText(shapeLabel() + '  ·  ' + S.layers.length + ' 层合成  ·  共 ' + total + ' 颗  ·  ' + set.size + ' 种颜色  ·  ' + palLabel(), padL, 66);
+  }
+
+  // 网格底：圆形只填圆内，圆外保持透明
+  if(circle){
+    g.beginPath();
+    g.arc(scx, scy, sR, 0, Math.PI * 2);
+    g.fillStyle = '#FFFFFF';
+    g.fill();
+  }else{
+    g.fillStyle = '#FFFFFF';
+    g.fillRect(originX, originY, cw, ch);
+  }
+
+  // 网格线（格子过密时省略；圆形只画在圆内）
+  if(cs >= 6){
+    g.save();
+    if(circle){
+      g.beginPath();
+      g.arc(scx, scy, sR, 0, Math.PI * 2);
+      g.clip();
+    }
+    g.strokeStyle = '#E7E2D9';
+    g.lineWidth = 1;
+    g.beginPath();
+    for(let x = 0; x <= S.cols; x++){
+      const px = Math.round(originX + x * cs) + 0.5;
+      g.moveTo(px, originY); g.lineTo(px, originY + ch);
+    }
+    for(let y = 0; y <= S.rows; y++){
+      const py = Math.round(originY + y * cs) + 0.5;
+      g.moveTo(originX, py); g.lineTo(originX + cw, py);
+    }
+    g.stroke();
+    g.restore();
+  }
+
+  // 颜色（圆形按圆裁切：边缘格只画圆内那部分，保证圆内无缝、圆外干净）
+  if(circle){
+    g.save();
+    g.beginPath();
+    g.arc(scx, scy, sR + 0.5, 0, Math.PI * 2);
+    g.clip();
+  }
+  for(let y = 0; y < S.rows; y++){
+    for(let x = 0; x < S.cols; x++){
+      const v = mg[y * S.cols + x];
+      if(v < 0) continue;
+      const p = palette[v];
+      if(!p) continue;
+      const px = originX + x * cs, py = originY + y * cs;
+      g.fillStyle = p.hex;
+      if(cs < 6){ g.fillRect(px, py, cs, cs); continue; }
+      const r = cs * 0.17;
+      const bx = px + 1, by = py + 1, bw = cs - 2, bh = cs - 2;
+      g.beginPath();
+      g.moveTo(bx + r, by);
+      g.arcTo(bx + bw, by, bx + bw, by + bh, r);
+      g.arcTo(bx + bw, by + bh, bx, by + bh, r);
+      g.arcTo(bx, by + bh, bx, by, r);
+      g.arcTo(bx, by, bx + bw, by, r);
+      g.closePath();
+      g.fill();
+    }
+  }
+
+  if(circle) g.restore();
+
+  // 外框
+  g.strokeStyle = '#C1B9AC';
+  g.lineWidth = 2;
+  if(circle){
+    g.beginPath();
+    g.arc(scx, scy, sR, 0, Math.PI * 2);
+    g.stroke();
+  }else{
+    g.strokeRect(originX - 1, originY - 1, cw + 2, ch + 2);
+  }
+
+  // 标尺
+  g.fillStyle = '#A9A29A';
+  g.font = '500 10px "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const step = cs >= 16 ? 1 : cs >= 8 ? 2 : cs >= 4 ? 5 : 20;
+  for(let x = 0; x < S.cols; x += step){
+    g.fillText(String(x + 1), originX + x * cs + cs / 2, originY - 13);
+  }
+  for(let y = 0; y < S.rows; y += step){
+    g.fillText(String(y + 1), originX - 14, originY + y * cs + cs / 2);
+  }
+
+  // 底部说明
+  if(!simple){
+    g.fillStyle = '#B4ADA3';
+    g.font = '400 10px "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+    g.textAlign = 'left';
+    g.fillText('快乐拼豆 V' + VER + ' · 作者 ' + AUTHOR + ' · 按行列坐标摆放即可', padL, H - 8);
+  }
+
+  return c;
+}
+
+function exportPNG(){
+  const c = drawScaleBar(renderSheet(S.cols * S.rows > 300000 ? 1 : 2));
+  const fileName = S.shape === 'circle'
+    ? '拼豆图纸_圆形' + S.diam + '.png'
+    : '拼豆图纸_' + S.cols + 'x' + S.rows + '.png';
+
+  // 安卓壳：直接存进系统相册
+  if(window.PerlerNative && window.PerlerNative.saveImage){
+    try{
+      const dataUrl = c.toDataURL('image/png');
+      const ok = window.PerlerNative.saveImage(dataUrl.substring(dataUrl.indexOf(',') + 1), fileName);
+      toast(ok ? '图纸已保存到相册 Pictures/快乐拼豆' : '保存失败，请重试');
+    }catch(e){
+      toast('保存失败，请重试');
+    }
+    return;
+  }
+
+  c.toBlob(function(blob){
+    if(!blob){ toast('导出失败，请重试'); return; }
+    downloadBlob(blob, fileName);
+    toast('图纸已导出');
+  }, 'image/png');
+}
+
+/* 在图纸右下角画一段比例尺：优先让尺长落在 100–300 px 之间 */
+function drawScaleBar(c){
+  const mm = S.mmPerBead || 0;
+  const chk = document.getElementById('chkScale');
+  if(!(mm > 0) || (chk && !chk.checked)) return c;
+  const pxPerMm = c.width / (S.shape === 'circle' ? S.diam * mm : S.cols * mm);
+  const ladder = [200, 100, 50, 20, 10, 5, 2, 1];
+  let len = ladder[ladder.length - 1];
+  for(let i = 0; i < ladder.length; i++){
+    if(ladder[i] * pxPerMm <= 300){ len = ladder[i]; break; }
+  }
+  const barPx = Math.max(28, len * pxPerMm);
+  const g = c.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0);   // renderSheet 内部有 scale(k,k)，这里回到设备像素坐标
+  const pad = Math.max(16, c.width * 0.02);
+  const x1 = c.width - pad - barPx, x2 = c.width - pad;
+  const y = c.height - pad * 1.6;
+  g.save();
+  g.fillStyle = 'rgba(255,255,255,.86)';
+  g.fillRect(x1 - 10, y - 30, barPx + 20, 44);
+  g.strokeStyle = '#2A2724';
+  g.lineWidth = Math.max(1.5, c.width / 1200);
+  g.beginPath();
+  g.moveTo(x1, y); g.lineTo(x2, y);
+  g.moveTo(x1, y - 6); g.lineTo(x1, y + 6);
+  g.moveTo(x2, y - 6); g.lineTo(x2, y + 6);
+  g.stroke();
+  g.fillStyle = '#2A2724';
+  g.font = '600 ' + Math.max(10, Math.round(c.width / 85)) + 'px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'bottom';
+  g.fillText(len + ' mm（1 颗 = ' + mm + ' mm）', (x1 + x2) / 2, y - 9);
+  g.restore();
+  return c;
+}
+
+function downloadBlob(blob, name){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+}
+
+/* ---------- 打印 / 另存为 PDF ---------- */
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+
+function printBodyHTML(){
+  const big = S.cols * S.rows > 4000000;
+  const mg = big ? null : mergedGrid();
+  const k = (S.cols > 60 || S.rows > 60) ? 1 : 2;
+  const sheetCanvas = renderSheet(k, true, mg);
+  const pic = drawScaleBar(sheetCanvas).toDataURL('image/png');   // PNG 才有透明，圆形图纸四角不会变黑
+  const res = countMerged();
+  const counts = res.counts;
+  const total = res.total;
+  const arr = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+  const now = new Date();
+  const date = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+
+  let legend = '';
+  arr.forEach(function(e){
+    const p = palette[e[0]] || { code:'?', name:'未知色', hex:'#CCCCCC' };
+    legend += '<div class="item"><i style="background:' + p.hex + '"></i><span>' +
+      p.code + ' ' + p.name + '</span><b>' + e[1] + '</b></div>';
+  });
+
+  return '<h1>拼豆图纸</h1>' +
+    '<p class="meta">' + (S.shape === 'circle' ? '圆形图纸 ⌀' + S.diam + ' 格' : '画布 ' + S.cols + ' × ' + S.rows) + ' · 共 ' + total + ' 颗 · ' +
+    arr.length + ' 种颜色 · ' + palLabel() + ' · ' + date +
+    ((S.mmPerBead || 0) > 0
+      ? ' · 外形 ' + (S.shape === 'circle' ? (S.diam * S.mmPerBead).toFixed(0) : (S.cols * S.mmPerBead).toFixed(0) + ' × ' + (S.rows * S.mmPerBead).toFixed(0)) + ' mm · 1 颗 = ' + S.mmPerBead + ' mm'
+      : '') + '</p>' +
+    '<div class="pic"><img src="' + pic + '" alt="拼豆图纸"></div>' +
+    '<p class="legend-title">备豆清单</p><div class="legend">' + legend + '</div>' +
+    '<p class="foot">快乐拼豆 V' + VER + ' · 作者 ' + AUTHOR + ' · 按行列坐标摆放即可</p>';
+}
+
+function printDocHTML(){
+  // 标签字面量刻意拆开拼接：避免脚本内出现闭合标签序列
+  const css =
+    '@page{size:A4;margin:12mm}' +
+    'html,body{margin:0;padding:0;background:#fff;color:#2A2724;font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    'h1{font-size:17pt;margin:0 0 2mm;letter-spacing:.5mm}' +
+    '.meta{font-size:9pt;color:#7A736B;margin:0 0 4mm}' +
+    '.pic{text-align:center}' +
+    '.pic img{max-width:100%;max-height:168mm;border:1px solid #E3DCD2;border-radius:2mm}' +
+    '.legend-title{font-size:10pt;font-weight:700;margin:5mm 0 2mm}' +
+    '.legend{display:flex;flex-wrap:wrap;gap:1.5mm 5mm}' +
+    '.item{display:flex;align-items:center;gap:1.5mm;width:44mm;font-size:8.5pt;color:#3F3B36}' +
+    '.item i{width:3.6mm;height:3.6mm;border-radius:.8mm;flex:none;box-shadow:inset 0 0 0 .2mm rgba(0,0,0,.16)}' +
+    '.item b{margin-left:auto;color:#8A837A;font-weight:600}' +
+    '.foot{margin-top:6mm;padding-top:2mm;border-top:.3mm solid #EDE7DE;font-size:8pt;color:#A9A29A}';
+  return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>拼豆图纸</title><sty' + 'le>' + css +
+    '</sty' + 'le></he' + 'ad><bo' + 'dy>' + printBodyHTML() + '</bo' + 'dy></ht' + 'ml>';
+}
+
+document.getElementById('btnPrint').addEventListener('click', function(){
+  const mg = mergedGrid();
+  let total = 0;
+  for(let i = 0; i < mg.length; i++){ if(mg[i] >= 0) total++; }
+  if(!total){ toast('画布还是空的，先画点东西吧'); return; }
+
+  // 安卓壳：交给系统打印服务，可直接「另存为 PDF」
+  if(window.PerlerNative && window.PerlerNative.printHtml){
+    try{
+      window.PerlerNative.printHtml(printDocHTML());
+      toast('已调起系统打印，可选择「另存为 PDF」');
+      return;
+    }catch(e){ /* 回退到网页打印 */ }
+  }
+
+  const sheet = document.getElementById('printSheet');
+  sheet.innerHTML = printBodyHTML();
+  const img = sheet.querySelector('img');
+  const go = function(){
+    try{ window.print(); }
+    catch(e){ toast('打印失败，可用 Ctrl + P'); }
+  };
+  if(img && !img.complete){
+    img.onload = function(){ setTimeout(go, 120); };
+    img.onerror = function(){ setTimeout(go, 120); };
+  }else{
+    setTimeout(go, 120);
+  }
+  toast('在打印对话框的「目标」里选「另存为 PDF」即可');
+});
+
+/* 工程存档 */
+document.getElementById('btnSaveProj').addEventListener('click', function(){
+  if(window.PerlerNative && window.PerlerNative.saveText){
+    try{
+      const ok = window.PerlerNative.saveText(projectObject(), '快乐拼豆工程.json');
+      toast(ok ? '工程已保存到 下载/快乐拼豆' : '保存失败');
+    }catch(e){
+      toast('保存失败');
+    }
+    return;
+  }
+  downloadBlob(new Blob([projectObject()], { type:'application/json' }), '快乐拼豆工程.json');
+  toast('工程已保存到本地');
+});
+
+document.getElementById('btnLoadProj').addEventListener('click', function(){ fileProj.click(); });
+
+fileProj.addEventListener('change', function(){
+  const f = this.files && this.files[0];
+  this.value = '';
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = function(){
+    try{
+      applyProject(JSON.parse(String(reader.result)));
+      toast('工程已加载');
+    }catch(e){
+      toast('文件格式不对，无法读取');
+    }
+  };
+  reader.readAsText(f);
+});
+
+/* Toast */
+let toastTimer = null;
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 1800);
+}
+
+/* 快捷键 */
+document.addEventListener('keydown', function(e){
+  const tag = (e.target && e.target.tagName) || '';
+  if(tag === 'INPUT' || tag === 'TEXTAREA') return;
+  const k = (e.key || '').toLowerCase();
+
+  if((e.ctrlKey || e.metaKey) && k === 'z'){
+    e.preventDefault();
+    if(e.shiftKey) redo(); else undo();
+    return;
+  }
+  if((e.ctrlKey || e.metaKey) && k === 'y'){ e.preventDefault(); redo(); return; }
+
+  if(e.key === 'Escape' && S.selHits){ clearSel(); return; }
+  const map = { b:'pen', e:'eraser', g:'fill', i:'picker', l:'line', r:'rect', s:'same', t:'measure' };
+  if(map[k] && !e.ctrlKey && !e.metaKey){ setTool(map[k]); return; }
+  if(k === '+' || k === '='){ zoomBy(1.15); }
+  if(k === '-' || k === '_'){ zoomBy(1 / 1.15); }
+  if(k === 'm'){
+    S.mirror = !S.mirror;
+    document.getElementById('tgMirror').classList.toggle('on', S.mirror);
+  }
+});
+
+/* ---------- 12. 初始图案：像素爱心 ---------- */
+function seedHeart(){
+  const cols = S.cols, rows = S.rows;
+  for(let y = 0; y < rows; y++){
+    for(let x = 0; x < cols; x++){
+      const u = (x + 0.5 - cols / 2) / (cols * 0.40);
+      const v = (rows / 2 - (y + 0.5)) / (rows * 0.40);
+      const f = Math.pow(u * u + v * v - 1, 3) - u * u * Math.pow(v, 3);
+      if(f > 0) continue;
+      let idx = 9; // R04 玫粉
+      if(u > -0.62 && u < -0.36 && v > 0.18 && v < 0.44) idx = 10; // R05 浅粉高光
+      S.grid[y * cols + x] = idx;
+    }
+  }
+  S.color = 9;
+}
+
+/* ---------- 13. 启动 ---------- */
+function boot(){
+  initPalette();
+  resetLayers(1);      // 兜底：至少有一层
+
+  // 每次重新打开程序都是全新的 30×30 空白画布：
+  // 不读取上次的自动存档，也不预置任何示例图案。
+  // 程序仍在后台运行时切回来，内存里的画面自然保留，可继续上次操作。
+  S.cols = 30;
+  S.rows = 30;
+  S.shape = 'rect';
+  S.diam = 30;
+  S.mode = 'color';
+  S.palMode = '32';
+  S.color = 9;
+  S.zoom = 1;
+
+  syncSizeInputs();
+  renderPalette();
+  renderStats();
+  renderLayers();
+  updateHistoryUI();
+  requestRender();
+
+  requestAnimationFrame(function(){ fitView(); });
+}
+
+boot();
+
+window.addEventListener('resize', function(){
+  // 只在画布尚未溢出时重新适配，避免打断用户手动缩放
+  const cs = BASE_CELL * S.zoom;
+  if(S.cols * cs + PAD_L + PAD_R < wrap.clientWidth){
+    render();
+  }
+});
+
+})();
+</script>
+</body>
+</html>
+
+
+
+
+

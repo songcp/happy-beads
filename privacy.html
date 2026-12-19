@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>快乐拼豆 隐私政策</title>
+<style>
+  :root{--ink:#2A2724;--muted:#918883;--line:#E9E3DA;--accent:#F0603F;--bg:#F5F1EA}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+       line-height:1.85;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:56px 28px 80px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:44px 44px 36px;
+        box-shadow:0 12px 40px rgba(160,120,90,.08)}
+  h1{margin:0 0 6px;font-size:26px;letter-spacing:.5px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:26px}
+  h2{font-size:16px;margin:30px 0 8px;padding-left:10px;border-left:3px solid var(--accent)}
+  p,li{font-size:14.5px;color:#3c3834}
+  ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .hl{background:#FDF0EA;border-radius:10px;padding:14px 16px;margin:18px 0;font-size:14px}
+  footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+  @media print{body{background:#fff}.card{border:none;box-shadow:none;padding:0}.wrap{padding:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+  <h1>快乐拼豆 隐私政策</h1>
+  <div class="sub">适用于 Android 应用「快乐拼豆」（包名 com.perlerstudio.app）及网页版　·　版本 2.2　·　2026 年 12 月 19 日</div>
+
+  <div class="hl">
+    <b>一句话说明：</b>快乐拼豆是一款完全离线的单机应用。它不联网、不注册、不登录、不采集任何个人信息，安装包内未声明任何系统权限。
+  </div>
+
+  <h2>一、我们不收集任何信息</h2>
+  <p>开发者不收集、不存储、不传输、不出售任何用户信息，包括但不限于：</p>
+  <ul>
+    <li>身份信息：姓名、手机号、邮箱、身份证号；</li>
+    <li>设备信息：设备型号、IMEI、MAC 地址、Android ID、广告标识符；</li>
+    <li>位置信息、通讯录、短信、相册、麦克风、摄像头内容；</li>
+    <li>使用行为、崩溃日志、统计数据。</li>
+  </ul>
+  <p>应用内没有第三方统计、广告、推送或社交分享 SDK。</p>
+
+  <h2>二、应用不联网</h2>
+  <p>安装包在清单文件中未声明网络访问权限（android.permission.INTERNET），从系统层面即不具备联网能力。应用的全部界面、色卡、图标均为安装包内嵌资源，运行期间不发起任何网络请求。</p>
+
+  <h2>三、你的作品保存在哪里</h2>
+  <ul>
+    <li>绘图数据（格子颜色、画布尺寸、图层）仅保存在你的设备本机，使用系统提供的本地存储机制（WebView localStorage）。</li>
+    <li>卸载应用或清除应用数据会同时删除这些本机数据，开发者无法恢复，也无法访问。</li>
+    <li>你可以随时通过应用内的「保存工程」将作品导出为 JSON 文件，文件由你自行选择保存位置。</li>
+    <li>导出的 PNG 图纸、打印的 PDF 由系统媒体库或打印服务处理，同样只发生在你的设备上。</li>
+  </ul>
+
+  <h2>四、系统能力的使用</h2>
+  <ul>
+    <li><b>保存图片 / 导出工程：</b>通过系统文件选择器完成，应用只能访问你主动选择的文件。</li>
+    <li><b>打印：</b>调用 Android 系统打印服务（PrintManager）生成 PDF，内容不经过任何服务器。</li>
+    <li><b>导入图片：</b>仅在你主动选择图片时读取该图片，用于转换为图纸，不复制、不上传。</li>
+  </ul>
+
+  <h2>五、未成年人保护</h2>
+  <p>应用不收集任何个人信息，因此不存在收集未成年人信息的情形。家长可放心让儿童在陪同下使用，用于手工与图形认知练习。</p>
+
+  <h2>六、权限说明</h2>
+  <table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:8px">
+    <tr style="background:#FAF6F1">
+      <th style="text-align:left;padding:9px 10px;border:1px solid var(--line)">权限</th>
+      <th style="text-align:left;padding:9px 10px;border:1px solid var(--line)">是否申请</th>
+    </tr>
+    <tr><td style="padding:9px 10px;border:1px solid var(--line)">网络（INTERNET）</td><td style="padding:9px 10px;border:1px solid var(--line)">不申请</td></tr>
+    <tr><td style="padding:9px 10px;border:1px solid var(--line)">存储 / 相册</td><td style="padding:9px 10px;border:1px solid var(--line)">不申请（走系统文件选择器）</td></tr>
+    <tr><td style="padding:9px 10px;border:1px solid var(--line)">位置 / 通讯录 / 相机 / 麦克风 / 电话</td><td style="padding:9px 10px;border:1px solid var(--line)">不申请</td></tr>
+  </table>
+
+  <h2>七、政策更新</h2>
+  <p>如未来版本增加联网能力（例如在线分享图纸），开发者会在应用更新说明中明确告知，并在启用前更新本政策、征求你的同意。</p>
+
+  <h2>八、联系我们</h2>
+  <p>开发者：宋昌平（九三学社社员）、宋昕祎<br>
+  对本政策有任何疑问，可通过应用商店开发者页面公布的联系方式与我们联系。</p>
+
+  <footer>快乐拼豆 V2.2　·　著作权人：宋昌平（九三学社社员）、宋昕祎　·　本页可自由转载与引用</footer>
+</div>
+</div>
+</body>
+</html>
+
